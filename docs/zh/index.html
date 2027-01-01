@@ -90,29 +90,29 @@
     <div class="scroll" style="margin-top:34px"><table>
       <thead><tr><th>档位</th><th>FinPNG</th><th>bpng</th><th>FinPNG 画质</th><th>bpng 画质</th></tr></thead>
       <tbody>
-        <tr><td><code>-l1</code></td><td>7.87 MB</td><td><b>6.58 MB</b></td><td>69.3</td><td><b>72.4</b></td></tr>
+        <tr><td><code>-l1</code></td><td>7.87 MB</td><td><b>6.58 MB</b></td><td>69.3</td><td><b>72.5</b></td></tr>
         <tr><td><code>-l2</code></td><td>8.80 MB</td><td><b>7.53 MB</b></td><td>73.8</td><td><b>76.9</b></td></tr>
         <tr><td><code>-l3</code>，默认</td><td>10.09 MB</td><td>10.12 MB</td><td>80.4</td><td><b>82.8</b></td></tr>
         <tr><td><code>-l4</code></td><td><b>12.93 MB</b></td><td>13.53 MB</td><td>86.7</td><td><b>87.9</b></td></tr>
-        <tr><td><code>-l5</code></td><td><b>15.33 MB</b></td><td>16.40 MB</td><td>89.8</td><td><b>90.1</b></td></tr>
+        <tr><td><code>-l5</code></td><td><b>15.33 MB</b></td><td>16.39 MB</td><td>89.8</td><td><b>90.1</b></td></tr>
       </tbody></table></div>
   </div>
 </div></section>
 
 <section class="band pine" id="lossless"><div class="in">
   <h2>无损压缩：体积相当，不用等四分钟</h2>
-  <div class="duel"><div><div class="big">13<small>秒</small></div><p>bpng -3，压到 36.51 MB</p></div><div><div class="big">261<small>秒</small></div><p>ECT -9，压到 36.58 MB</p></div></div>
+  <div class="duel"><div><div class="big">11<small>秒</small></div><p>bpng -3，压到 36.51 MB</p></div><div><div class="big">261<small>秒</small></div><p>ECT -9，压到 36.58 MB</p></div></div>
   <div class="side">
     <div style="position:static"><h3>和其他工具比总耗时</h3><p class="note" style="margin-bottom:16px">42 张图，原本共 45.0 MB。名字下面是压缩后的总体积，都不核对结果。</p></div>
     <div class="bars" id="time"></div>
-    <div style="position:static"><h3>和 FinPNG 逐档比</h3><p class="note">这里两边都在写盘前核对结果。1 到 3 档的体积只差约 0.05%，而且不是每张都赢，各档有四到五成的图比 FinPNG 略大。</p><p class="note">测试机是 12 核的 M4 Pro 虚拟机。oxipng、ECT 和 zopflipng 只跑了一次。bpng 还有更慢的 4 档，36.44 MB，用时 216 秒。</p></div>
+    <div style="position:static"><h3>和 FinPNG 逐档比</h3><p class="note">这里两边都在写盘前核对结果。1 到 3 档的体积只差 0.05% 到 0.2%，而且不是每张都赢，各档有四到五成的图比 FinPNG 略大。</p><p class="note">测试机是 12 核的 M4 Pro 虚拟机。oxipng、ECT 和 zopflipng 只跑了一次。bpng 还有更慢的 4 档，36.44 MB，用时 187 秒。</p></div>
     <div class="scroll"><table>
       <thead><tr><th>档位</th><th>FinPNG</th><th>bpng</th><th>FinPNG 耗时</th><th>bpng 耗时</th></tr></thead>
       <tbody>
-        <tr><td>0，最快</td><td>41.46 MB</td><td><b>40.66 MB</b></td><td>1.71 秒</td><td><b>0.43 秒</b></td></tr>
-        <tr><td>1</td><td>37.36 MB</td><td><b>37.34 MB</b></td><td>2.75 秒</td><td><b>1.86 秒</b></td></tr>
-        <tr><td>2，默认</td><td>36.89 MB</td><td><b>36.87 MB</b></td><td>4.51 秒</td><td><b>3.45 秒</b></td></tr>
-        <tr><td>3</td><td>36.52 MB</td><td><b>36.51 MB</b></td><td>18.63 秒</td><td><b>14.51 秒</b></td></tr>
+        <tr><td>0，最快</td><td>41.46 MB</td><td><b>40.66 MB</b></td><td>1.54 秒</td><td><b>0.40 秒</b></td></tr>
+        <tr><td>1</td><td>37.36 MB</td><td><b>37.29 MB</b></td><td>2.58 秒</td><td><b>1.58 秒</b></td></tr>
+        <tr><td>2，默认</td><td>36.89 MB</td><td><b>36.84 MB</b></td><td>3.98 秒</td><td><b>2.66 秒</b></td></tr>
+        <tr><td>3</td><td>36.52 MB</td><td><b>36.51 MB</b></td><td>17.19 秒</td><td><b>11.39 秒</b></td></tr>
       </tbody></table></div>
   </div>
 </div></section>
@@ -120,7 +120,7 @@
 <section class="band" id="limits"><div class="in">
   <h2>哪些地方它不占优</h2>
   <div class="cost">
-    <div><b>慢 2 到 5 倍</b><p>有损档位要对每张图反复试压。42 张图用 <code>-l3</code> 要 56 秒，FinPNG 要 12 秒。</p></div>
+    <div><b>慢 2 到 3 倍</b><p>有损档位要对每张图反复试压。42 张图用 <code>-l3</code> 要 32 秒，FinPNG 要 11 秒。</p></div>
     <div><b>12 张不更小</b><p><code>--colors</code> 有 12 张没能比 TinyPNG 小，最多大 31%。其中 5 张没有丢掉任何信息。</p></div>
     <div><b>换个指标会变</b><p>按 PSNR 和 RGB 三通道的 SSIM 算，约三分之二的图是 TinyPNG 更接近原图。</p></div>
     <div><b>没有盲测</b><p>画质结论来自测量和局部放大查看，没有请人做过主观评测。所以对比工具放在最前面，你可以自己判断。</p></div>

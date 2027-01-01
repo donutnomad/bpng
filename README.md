@@ -24,7 +24,7 @@
 **bpng** makes PNG files smaller. It is written in Zig without dependencies, and can be used from the command line, Rust, Go and the browser.
 
 - **Limited colors:** at most 256 colors, like TinyPNG. Its files for 42 test pictures are 6.5% smaller in total, and SSIMULACRA2 rates all 42 closer to the original. [Other measures](#256-colors-against-tinypng) are mixed.
-- **Lossless:** about the same size as the strongest level of ECT (36.51 and 36.58 MB), in 13 seconds instead of 261.
+- **Lossless:** about the same size as the strongest level of ECT (36.51 and 36.58 MB), in 11 seconds instead of 261.
 - **Lossy:** five levels, from smallest to finest.
 
 ## Close up
@@ -164,11 +164,11 @@ Color error (CIEDE2000) is better when lower. The mean PSNR of bpng is high only
 
 | Level | FinPNG | bpng | FinPNG quality | bpng quality |
 |---|---:|---:|---:|---:|
-| `-l1` | 7.87 MB | **6.58 MB** | 69.3 | **72.4** |
+| `-l1` | 7.87 MB | **6.58 MB** | 69.3 | **72.5** |
 | `-l2` | 8.80 MB | **7.53 MB** | 73.8 | **76.9** |
 | `-l3` (default) | 10.09 MB | 10.12 MB | 80.4 | **82.8** |
 | `-l4` | **12.93 MB** | 13.53 MB | 86.7 | **87.9** |
-| `-l5` | **15.33 MB** | 16.40 MB | 89.8 | **90.1** |
+| `-l5` | **15.33 MB** | 16.39 MB | 89.8 | **90.1** |
 
 bpng is ahead at levels 1 to 3, except in color error, where wins and losses are about even. At level 4 the two are close, and at level 5 FinPNG is slightly ahead. If quality matters most, `--colors` is the better choice.
 
@@ -176,23 +176,23 @@ bpng is ahead at levels 1 to 3, except in color error, where wins and losses are
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/chart-time-dark.svg">
-  <img src="docs/img/chart-time-light.svg" alt="bpng -3 takes 13.4 seconds, FinPNG -o3 16.6, oxipng 49.4, ECT 261 and zopflipng 329" width="800">
+  <img src="docs/img/chart-time-light.svg" alt="bpng -3 takes 11.3 seconds, FinPNG -o3 16.6, oxipng 49.4, ECT 261 and zopflipng 329" width="800">
 </picture>
 
 The compressed total is below each name. Level by level, bpng is slightly smaller than FinPNG and takes less time:
 
 | Level | FinPNG | bpng | FinPNG time | bpng time |
 |---|---:|---:|---:|---:|
-| 0 | 41.46 MB | **40.66 MB** | 1.71 s | **0.43 s** |
-| 1 | 37.36 MB | **37.34 MB** | 2.75 s | **1.86 s** |
-| 2 (default) | 36.89 MB | **36.87 MB** | 4.51 s | **3.45 s** |
-| 3 | 36.52 MB | **36.51 MB** | 18.63 s | **14.51 s** |
+| 0 | 41.46 MB | **40.66 MB** | 1.54 s | **0.40 s** |
+| 1 | 37.36 MB | **37.29 MB** | 2.58 s | **1.58 s** |
+| 2 (default) | 36.89 MB | **36.84 MB** | 3.98 s | **2.66 s** |
+| 3 | 36.52 MB | **36.51 MB** | 17.19 s | **11.39 s** |
 
-Both check their results in the table, and neither does in the chart. At levels 1 to 3 the sizes differ by only about 0.05%, and bpng does not win every picture. Measured on a virtual machine with 12 cores of an M4 Pro.
+Both check their results in the table, and neither does in the chart. At levels 1 to 3 the sizes differ by only 0.05% to 0.2%, and bpng does not win every picture. Measured on a virtual machine with 12 cores of an M4 Pro.
 
 ## Where it is not better
 
-- **Lossy levels are slow:** they try many settings for each picture. `-l3` needs 56 seconds for the 42 pictures, FinPNG needs 12.
+- **Lossy levels are slow:** they try many settings for each picture. `-l3` needs 32 seconds for the 42 pictures, FinPNG needs 11.
 - **Not every file is smaller:** with `--colors`, 12 of the 42 files are not smaller than those of TinyPNG, and one is 31% larger. Five of the 12 lost nothing at all.
 - **Other measures disagree:** by PSNR and by SSIM of the color channels, TinyPNG is closer to the original on about two thirds of the pictures. bpng also uses its own version of SSIMULACRA2 inside to choose how strongly to compress, which helps it in that measure.
 - **No blind test:** the conclusions rest on measurements and on looking at details. Nobody was asked to judge the pictures.

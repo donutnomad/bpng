@@ -1,0 +1,2892 @@
+{
+"bpng -0": {
+"icon_512__actions-bookmark-new.png": [
+54331,
+0.00421
+],
+"icon_512__actions-view-refresh.png": [
+77114,
+0.0042
+],
+"icon_512__apps-accessories-calculator.png": [
+31791,
+0.00432
+],
+"icon_512__status-dialog-information.png": [
+105914,
+0.00409
+],
+"icon_64__actions-edit-find-replace.png": [
+5420,
+0.00226
+],
+"icon_64__apps-preferences-desktop-assistive-technology.png": [
+5545,
+0.00232
+],
+"icon_64__status-network-offline.png": [
+4816,
+0.0022
+],
+"photo_kodak__kodim04.png": [
+637432,
+0.00678
+],
+"photo_kodak__kodim08.png": [
+788470,
+0.00709
+],
+"photo_kodak__kodim09.png": [
+582899,
+0.00669
+],
+"photo_kodak__kodim17.png": [
+602078,
+0.00638
+],
+"photo_tecnick__RGB_OR_1200x1200_008.png": [
+2486485,
+0.01393
+],
+"photo_tecnick__RGB_OR_1200x1200_067.png": [
+2319890,
+0.01343
+],
+"photo_tecnick__RGB_OR_1200x1200_068.png": [
+1358080,
+0.01541
+],
+"photo_wikipedia__009.png": [
+1762007,
+0.01128
+],
+"photo_wikipedia__027.png": [
+2039457,
+0.01121
+],
+"photo_wikipedia__035.png": [
+1610751,
+0.01239
+],
+"pngimg__anime_girl_PNG22.png": [
+323687,
+0.00542
+],
+"pngimg__floral_frame_PNG53.png": [
+1471621,
+0.01126
+],
+"pngimg__iphone_12_PNG37.png": [
+546364,
+0.01839
+],
+"pngimg__lighter_PNG11167.png": [
+3625549,
+0.02092
+],
+"screenshot_game__Biniax2_screenshot.png": [
+199049,
+0.00501
+],
+"screenshot_game__Everything_screnshot_06.png": [
+971010,
+0.00997
+],
+"screenshot_game__Fantastic_Contraption_VR_screenshot_06.png": [
+344628,
+0.00845
+],
+"screenshot_game__Kikinanobot.png": [
+154463,
+0.00779
+],
+"screenshot_game__Town_of_Xenon.png": [
+14206,
+0.00408
+],
+"screenshot_web__duckduckgo.com.png": [
+289177,
+0.00939
+],
+"screenshot_web__en.wikipedia.org.png": [
+1316655,
+0.01442
+],
+"screenshot_web__nytimes.com.png": [
+2572332,
+0.02383
+],
+"screenshot_web__stripe.com.png": [
+1118955,
+0.01977
+],
+"textures_photo__IMGP5480_seamless.png": [
+2015771,
+0.0119
+],
+"textures_photo__IMGP5505_seamless.png": [
+1933044,
+0.01175
+],
+"textures_pk01__pk01_pan_floor01_local.png": [
+28107,
+0.00354
+],
+"textures_pk01__pk01_panel02_add.png": [
+49604,
+0.00318
+],
+"textures_pk02__pk02_floor02_C.png": [
+2075345,
+0.01431
+],
+"textures_pk02__pk02_floor_cyl01_N.png": [
+1913836,
+0.01334
+],
+"textures_pk__mazy_owall1c.png": [
+51851,
+0.00268
+],
+"textures_pk__pkf_wall5h.png": [
+46199,
+0.00296
+],
+"textures_pk__pkw_tiles02b.png": [
+64279,
+0.00273
+],
+"textures_plants__plant_19.png": [
+2061572,
+0.01775
+],
+"textures_plants__plant_53.png": [
+2411959,
+0.0172
+],
+"textures_plants__plant_59.png": [
+584555,
+0.00836
+]
+},
+"bpng -0 no check": {
+"icon_512__actions-bookmark-new.png": [
+54331,
+0.00383
+],
+"icon_512__actions-view-refresh.png": [
+77114,
+0.00354
+],
+"icon_512__apps-accessories-calculator.png": [
+31791,
+0.00355
+],
+"icon_512__status-dialog-information.png": [
+105914,
+0.00345
+],
+"icon_64__actions-edit-find-replace.png": [
+5420,
+0.00224
+],
+"icon_64__apps-preferences-desktop-assistive-technology.png": [
+5545,
+0.00227
+],
+"icon_64__status-network-offline.png": [
+4816,
+0.00221
+],
+"photo_kodak__kodim04.png": [
+637432,
+0.0057
+],
+"photo_kodak__kodim08.png": [
+788470,
+0.00593
+],
+"photo_kodak__kodim09.png": [
+582899,
+0.00562
+],
+"photo_kodak__kodim17.png": [
+602078,
+0.00567
+],
+"photo_tecnick__RGB_OR_1200x1200_008.png": [
+2486485,
+0.01181
+],
+"photo_tecnick__RGB_OR_1200x1200_067.png": [
+2319890,
+0.01141
+],
+"photo_tecnick__RGB_OR_1200x1200_068.png": [
+1358080,
+0.01277
+],
+"photo_wikipedia__009.png": [
+1762007,
+0.01006
+],
+"photo_wikipedia__027.png": [
+2039457,
+0.01001
+],
+"photo_wikipedia__035.png": [
+1610751,
+0.01028
+],
+"pngimg__anime_girl_PNG22.png": [
+323687,
+0.00448
+],
+"pngimg__floral_frame_PNG53.png": [
+1471621,
+0.00971
+],
+"pngimg__iphone_12_PNG37.png": [
+546364,
+0.01635
+],
+"pngimg__lighter_PNG11167.png": [
+3625549,
+0.01763
+],
+"screenshot_game__Biniax2_screenshot.png": [
+199049,
+0.00423
+],
+"screenshot_game__Everything_screnshot_06.png": [
+971010,
+0.0082
+],
+"screenshot_game__Fantastic_Contraption_VR_screenshot_06.png": [
+344628,
+0.0073
+],
+"screenshot_game__Kikinanobot.png": [
+154463,
+0.00682
+],
+"screenshot_game__Town_of_Xenon.png": [
+14206,
+0.00365
+],
+"screenshot_web__duckduckgo.com.png": [
+289177,
+0.00625
+],
+"screenshot_web__en.wikipedia.org.png": [
+1316655,
+0.01096
+],
+"screenshot_web__nytimes.com.png": [
+2572332,
+0.0182
+],
+"screenshot_web__stripe.com.png": [
+1118955,
+0.01287
+],
+"textures_photo__IMGP5480_seamless.png": [
+2015771,
+0.01038
+],
+"textures_photo__IMGP5505_seamless.png": [
+1933044,
+0.01029
+],
+"textures_pk01__pk01_pan_floor01_local.png": [
+28107,
+0.00306
+],
+"textures_pk01__pk01_panel02_add.png": [
+49604,
+0.00289
+],
+"textures_pk02__pk02_floor02_C.png": [
+2075345,
+0.01218
+],
+"textures_pk02__pk02_floor_cyl01_N.png": [
+1913836,
+0.01178
+],
+"textures_pk__mazy_owall1c.png": [
+51851,
+0.00254
+],
+"textures_pk__pkf_wall5h.png": [
+46199,
+0.00269
+],
+"textures_pk__pkw_tiles02b.png": [
+64279,
+0.00239
+],
+"textures_plants__plant_19.png": [
+2061572,
+0.01454
+],
+"textures_plants__plant_53.png": [
+2411959,
+0.01432
+],
+"textures_plants__plant_59.png": [
+584555,
+0.00681
+]
+},
+"bpng -1": {
+"icon_512__actions-bookmark-new.png": [
+46280,
+0.01592
+],
+"icon_512__actions-view-refresh.png": [
+64575,
+0.01723
+],
+"icon_512__apps-accessories-calculator.png": [
+27210,
+0.01123
+],
+"icon_512__status-dialog-information.png": [
+91632,
+0.01761
+],
+"icon_64__actions-edit-find-replace.png": [
+4798,
+0.00633
+],
+"icon_64__apps-preferences-desktop-assistive-technology.png": [
+4804,
+0.00673
+],
+"icon_64__status-network-offline.png": [
+4431,
+0.00676
+],
+"photo_kodak__kodim04.png": [
+614700,
+0.02377
+],
+"photo_kodak__kodim08.png": [
+746760,
+0.02266
+],
+"photo_kodak__kodim09.png": [
+539986,
+0.02367
+],
+"photo_kodak__kodim17.png": [
+582432,
+0.02557
+],
+"photo_tecnick__RGB_OR_1200x1200_008.png": [
+2446939,
+0.06132
+],
+"photo_tecnick__RGB_OR_1200x1200_067.png": [
+2221706,
+0.06041
+],
+"photo_tecnick__RGB_OR_1200x1200_068.png": [
+1313902,
+0.04533
+],
+"photo_wikipedia__009.png": [
+1675790,
+0.04592
+],
+"photo_wikipedia__027.png": [
+2032597,
+0.04611
+],
+"photo_wikipedia__035.png": [
+1610751,
+0.0555
+],
+"pngimg__anime_girl_PNG22.png": [
+309839,
+0.0214
+],
+"pngimg__floral_frame_PNG53.png": [
+1344591,
+0.03553
+],
+"pngimg__iphone_12_PNG37.png": [
+526178,
+0.05773
+],
+"pngimg__lighter_PNG11167.png": [
+3314225,
+0.08196
+],
+"screenshot_game__Biniax2_screenshot.png": [
+193446,
+0.01821
+],
+"screenshot_game__Everything_screnshot_06.png": [
+928543,
+0.06171
+],
+"screenshot_game__Fantastic_Contraption_VR_screenshot_06.png": [
+329040,
+0.03274
+],
+"screenshot_game__Kikinanobot.png": [
+108056,
+0.02902
+],
+"screenshot_game__Town_of_Xenon.png": [
+7850,
+0.01475
+],
+"screenshot_web__duckduckgo.com.png": [
+222091,
+0.03395
+],
+"screenshot_web__en.wikipedia.org.png": [
+981167,
+0.05161
+],
+"screenshot_web__nytimes.com.png": [
+2118036,
+0.09339
+],
+"screenshot_web__stripe.com.png": [
+784582,
+0.11619
+],
+"textures_photo__IMGP5480_seamless.png": [
+1597956,
+0.04033
+],
+"textures_photo__IMGP5505_seamless.png": [
+1738053,
+0.04842
+],
+"textures_pk01__pk01_pan_floor01_local.png": [
+23080,
+0.01295
+],
+"textures_pk01__pk01_panel02_add.png": [
+45041,
+0.00751
+],
+"textures_pk02__pk02_floor02_C.png": [
+2077732,
+0.04089
+],
+"textures_pk02__pk02_floor_cyl01_N.png": [
+1751317,
+0.0504
+],
+"textures_pk__mazy_owall1c.png": [
+50763,
+0.00759
+],
+"textures_pk__pkf_wall5h.png": [
+45033,
+0.00761
+],
+"textures_pk__pkw_tiles02b.png": [
+63439,
+0.00715
+],
+"textures_plants__plant_19.png": [
+1992653,
+0.07846
+],
+"textures_plants__plant_53.png": [
+2162114,
+0.09542
+],
+"textures_plants__plant_59.png": [
+547273,
+0.03989
+]
+},
+"bpng -1 no check": {
+"icon_512__actions-bookmark-new.png": [
+46280,
+0.0154
+],
+"icon_512__actions-view-refresh.png": [
+64575,
+0.01693
+],
+"icon_512__apps-accessories-calculator.png": [
+27210,
+0.01097
+],
+"icon_512__status-dialog-information.png": [
+91632,
+0.01702
+],
+"icon_64__actions-edit-find-replace.png": [
+4798,
+0.00639
+],
+"icon_64__apps-preferences-desktop-assistive-technology.png": [
+4804,
+0.0068
+],
+"icon_64__status-network-offline.png": [
+4431,
+0.00669
+],
+"photo_kodak__kodim04.png": [
+614700,
+0.02342
+],
+"photo_kodak__kodim08.png": [
+746760,
+0.02174
+],
+"photo_kodak__kodim09.png": [
+539986,
+0.02261
+],
+"photo_kodak__kodim17.png": [
+582432,
+0.02491
+],
+"photo_tecnick__RGB_OR_1200x1200_008.png": [
+2446939,
+0.05722
+],
+"photo_tecnick__RGB_OR_1200x1200_067.png": [
+2221706,
+0.05812
+],
+"photo_tecnick__RGB_OR_1200x1200_068.png": [
+1313902,
+0.04294
+],
+"photo_wikipedia__009.png": [
+1675790,
+0.04443
+],
+"photo_wikipedia__027.png": [
+2032597,
+0.0443
+],
+"photo_wikipedia__035.png": [
+1610751,
+0.05344
+],
+"pngimg__anime_girl_PNG22.png": [
+309839,
+0.0206
+],
+"pngimg__floral_frame_PNG53.png": [
+1344591,
+0.03397
+],
+"pngimg__iphone_12_PNG37.png": [
+526178,
+0.05598
+],
+"pngimg__lighter_PNG11167.png": [
+3314225,
+0.07785
+],
+"screenshot_game__Biniax2_screenshot.png": [
+193446,
+0.0178
+],
+"screenshot_game__Everything_screnshot_06.png": [
+928543,
+0.05953
+],
+"screenshot_game__Fantastic_Contraption_VR_screenshot_06.png": [
+329040,
+0.03257
+],
+"screenshot_game__Kikinanobot.png": [
+108056,
+0.02808
+],
+"screenshot_game__Town_of_Xenon.png": [
+7850,
+0.01461
+],
+"screenshot_web__duckduckgo.com.png": [
+222091,
+0.03227
+],
+"screenshot_web__en.wikipedia.org.png": [
+981167,
+0.0495
+],
+"screenshot_web__nytimes.com.png": [
+2118036,
+0.09105
+],
+"screenshot_web__stripe.com.png": [
+784582,
+0.11074
+],
+"textures_photo__IMGP5480_seamless.png": [
+1597956,
+0.03726
+],
+"textures_photo__IMGP5505_seamless.png": [
+1738053,
+0.04593
+],
+"textures_pk01__pk01_pan_floor01_local.png": [
+23080,
+0.0126
+],
+"textures_pk01__pk01_panel02_add.png": [
+45041,
+0.00692
+],
+"textures_pk02__pk02_floor02_C.png": [
+2077732,
+0.0389
+],
+"textures_pk02__pk02_floor_cyl01_N.png": [
+1751317,
+0.04798
+],
+"textures_pk__mazy_owall1c.png": [
+50763,
+0.00733
+],
+"textures_pk__pkf_wall5h.png": [
+45033,
+0.00721
+],
+"textures_pk__pkw_tiles02b.png": [
+63439,
+0.00691
+],
+"textures_plants__plant_19.png": [
+1992653,
+0.07485
+],
+"textures_plants__plant_53.png": [
+2162114,
+0.09405
+],
+"textures_plants__plant_59.png": [
+547273,
+0.03889
+]
+},
+"bpng -2": {
+"icon_512__actions-bookmark-new.png": [
+44832,
+0.03129
+],
+"icon_512__actions-view-refresh.png": [
+61682,
+0.03303
+],
+"icon_512__apps-accessories-calculator.png": [
+27248,
+0.02638
+],
+"icon_512__status-dialog-information.png": [
+89826,
+0.03253
+],
+"icon_64__actions-edit-find-replace.png": [
+4796,
+0.00749
+],
+"icon_64__apps-preferences-desktop-assistive-technology.png": [
+4792,
+0.00778
+],
+"icon_64__status-network-offline.png": [
+4430,
+0.0077
+],
+"photo_kodak__kodim04.png": [
+607211,
+0.03461
+],
+"photo_kodak__kodim08.png": [
+744144,
+0.03158
+],
+"photo_kodak__kodim09.png": [
+528583,
+0.03327
+],
+"photo_kodak__kodim17.png": [
+579615,
+0.03533
+],
+"photo_tecnick__RGB_OR_1200x1200_008.png": [
+2438110,
+0.08422
+],
+"photo_tecnick__RGB_OR_1200x1200_067.png": [
+2210110,
+0.08613
+],
+"photo_tecnick__RGB_OR_1200x1200_068.png": [
+1304340,
+0.07222
+],
+"photo_wikipedia__009.png": [
+1663135,
+0.06585
+],
+"photo_wikipedia__027.png": [
+2024523,
+0.06301
+],
+"photo_wikipedia__035.png": [
+1601790,
+0.08081
+],
+"pngimg__anime_girl_PNG22.png": [
+306641,
+0.0349
+],
+"pngimg__floral_frame_PNG53.png": [
+1309301,
+0.06063
+],
+"pngimg__iphone_12_PNG37.png": [
+523629,
+0.10822
+],
+"pngimg__lighter_PNG11167.png": [
+3243708,
+0.13652
+],
+"screenshot_game__Biniax2_screenshot.png": [
+189195,
+0.03333
+],
+"screenshot_game__Everything_screnshot_06.png": [
+914192,
+0.10172
+],
+"screenshot_game__Fantastic_Contraption_VR_screenshot_06.png": [
+320272,
+0.06367
+],
+"screenshot_game__Kikinanobot.png": [
+100915,
+0.06946
+],
+"screenshot_game__Town_of_Xenon.png": [
+7506,
+0.02739
+],
+"screenshot_web__duckduckgo.com.png": [
+220631,
+0.07252
+],
+"screenshot_web__en.wikipedia.org.png": [
+966538,
+0.11391
+],
+"screenshot_web__nytimes.com.png": [
+2099966,
+0.18981
+],
+"screenshot_web__stripe.com.png": [
+748518,
+0.24167
+],
+"textures_photo__IMGP5480_seamless.png": [
+1588733,
+0.05923
+],
+"textures_photo__IMGP5505_seamless.png": [
+1703358,
+0.0627
+],
+"textures_pk01__pk01_pan_floor01_local.png": [
+22723,
+0.02655
+],
+"textures_pk01__pk01_panel02_add.png": [
+44899,
+0.01464
+],
+"textures_pk02__pk02_floor02_C.png": [
+2071110,
+0.04736
+],
+"textures_pk02__pk02_floor_cyl01_N.png": [
+1745681,
+0.06468
+],
+"textures_pk__mazy_owall1c.png": [
+50704,
+0.01019
+],
+"textures_pk__pkf_wall5h.png": [
+44867,
+0.01038
+],
+"textures_pk__pkw_tiles02b.png": [
+63439,
+0.01017
+],
+"textures_plants__plant_19.png": [
+1987746,
+0.13357
+],
+"textures_plants__plant_53.png": [
+2082713,
+0.16653
+],
+"textures_plants__plant_59.png": [
+540351,
+0.0698
+]
+},
+"bpng -2 no check": {
+"icon_512__actions-bookmark-new.png": [
+44832,
+0.03077
+],
+"icon_512__actions-view-refresh.png": [
+61682,
+0.03267
+],
+"icon_512__apps-accessories-calculator.png": [
+27248,
+0.02576
+],
+"icon_512__status-dialog-information.png": [
+89826,
+0.03175
+],
+"icon_64__actions-edit-find-replace.png": [
+4796,
+0.00767
+],
+"icon_64__apps-preferences-desktop-assistive-technology.png": [
+4792,
+0.00779
+],
+"icon_64__status-network-offline.png": [
+4430,
+0.00765
+],
+"photo_kodak__kodim04.png": [
+607211,
+0.03346
+],
+"photo_kodak__kodim08.png": [
+744144,
+0.03044
+],
+"photo_kodak__kodim09.png": [
+528583,
+0.03232
+],
+"photo_kodak__kodim17.png": [
+579615,
+0.03444
+],
+"photo_tecnick__RGB_OR_1200x1200_008.png": [
+2438110,
+0.08139
+],
+"photo_tecnick__RGB_OR_1200x1200_067.png": [
+2210110,
+0.08365
+],
+"photo_tecnick__RGB_OR_1200x1200_068.png": [
+1304340,
+0.07035
+],
+"photo_wikipedia__009.png": [
+1663135,
+0.06412
+],
+"photo_wikipedia__027.png": [
+2024523,
+0.06125
+],
+"photo_wikipedia__035.png": [
+1601790,
+0.07946
+],
+"pngimg__anime_girl_PNG22.png": [
+306641,
+0.03469
+],
+"pngimg__floral_frame_PNG53.png": [
+1309301,
+0.05965
+],
+"pngimg__iphone_12_PNG37.png": [
+523629,
+0.10549
+],
+"pngimg__lighter_PNG11167.png": [
+3243708,
+0.13122
+],
+"screenshot_game__Biniax2_screenshot.png": [
+189195,
+0.03332
+],
+"screenshot_game__Everything_screnshot_06.png": [
+914192,
+0.10116
+],
+"screenshot_game__Fantastic_Contraption_VR_screenshot_06.png": [
+320272,
+0.06314
+],
+"screenshot_game__Kikinanobot.png": [
+100915,
+0.06821
+],
+"screenshot_game__Town_of_Xenon.png": [
+7506,
+0.02753
+],
+"screenshot_web__duckduckgo.com.png": [
+220631,
+0.07009
+],
+"screenshot_web__en.wikipedia.org.png": [
+966538,
+0.10628
+],
+"screenshot_web__nytimes.com.png": [
+2099966,
+0.18602
+],
+"screenshot_web__stripe.com.png": [
+748518,
+0.23975
+],
+"textures_photo__IMGP5480_seamless.png": [
+1588733,
+0.05696
+],
+"textures_photo__IMGP5505_seamless.png": [
+1703358,
+0.06144
+],
+"textures_pk01__pk01_pan_floor01_local.png": [
+22723,
+0.02553
+],
+"textures_pk01__pk01_panel02_add.png": [
+44899,
+0.01463
+],
+"textures_pk02__pk02_floor02_C.png": [
+2071110,
+0.04578
+],
+"textures_pk02__pk02_floor_cyl01_N.png": [
+1745681,
+0.06394
+],
+"textures_pk__mazy_owall1c.png": [
+50704,
+0.01024
+],
+"textures_pk__pkf_wall5h.png": [
+44867,
+0.01014
+],
+"textures_pk__pkw_tiles02b.png": [
+63439,
+0.01015
+],
+"textures_plants__plant_19.png": [
+1987746,
+0.13082
+],
+"textures_plants__plant_53.png": [
+2082713,
+0.1636
+],
+"textures_plants__plant_59.png": [
+540351,
+0.06781
+]
+},
+"bpng -3": {
+"icon_512__actions-bookmark-new.png": [
+41907,
+0.14284
+],
+"icon_512__actions-view-refresh.png": [
+60088,
+0.1286
+],
+"icon_512__apps-accessories-calculator.png": [
+24817,
+0.11712
+],
+"icon_512__status-dialog-information.png": [
+88363,
+0.14475
+],
+"icon_64__actions-edit-find-replace.png": [
+4789,
+0.01026
+],
+"icon_64__apps-preferences-desktop-assistive-technology.png": [
+4777,
+0.01106
+],
+"icon_64__status-network-offline.png": [
+4420,
+0.01091
+],
+"photo_kodak__kodim04.png": [
+601205,
+0.19716
+],
+"photo_kodak__kodim08.png": [
+737718,
+0.21401
+],
+"photo_kodak__kodim09.png": [
+524732,
+0.16765
+],
+"photo_kodak__kodim17.png": [
+568934,
+0.22766
+],
+"photo_tecnick__RGB_OR_1200x1200_008.png": [
+2437232,
+0.31203
+],
+"photo_tecnick__RGB_OR_1200x1200_067.png": [
+2207410,
+0.31375
+],
+"photo_tecnick__RGB_OR_1200x1200_068.png": [
+1297709,
+0.33295
+],
+"photo_wikipedia__009.png": [
+1653431,
+0.29245
+],
+"photo_wikipedia__027.png": [
+2019552,
+0.21777
+],
+"photo_wikipedia__035.png": [
+1597782,
+0.30488
+],
+"pngimg__anime_girl_PNG22.png": [
+304716,
+0.17039
+],
+"pngimg__floral_frame_PNG53.png": [
+1299846,
+0.26398
+],
+"pngimg__iphone_12_PNG37.png": [
+518581,
+0.36049
+],
+"pngimg__lighter_PNG11167.png": [
+3222534,
+0.59637
+],
+"screenshot_game__Biniax2_screenshot.png": [
+186372,
+0.14688
+],
+"screenshot_game__Everything_screnshot_06.png": [
+901911,
+0.41516
+],
+"screenshot_game__Fantastic_Contraption_VR_screenshot_06.png": [
+312308,
+0.25085
+],
+"screenshot_game__Kikinanobot.png": [
+94072,
+0.25915
+],
+"screenshot_game__Town_of_Xenon.png": [
+7024,
+0.08352
+],
+"screenshot_web__duckduckgo.com.png": [
+210304,
+0.31443
+],
+"screenshot_web__en.wikipedia.org.png": [
+950262,
+0.499
+],
+"screenshot_web__nytimes.com.png": [
+2067880,
+0.90268
+],
+"screenshot_web__stripe.com.png": [
+707921,
+1.10259
+],
+"textures_photo__IMGP5480_seamless.png": [
+1555422,
+0.27404
+],
+"textures_photo__IMGP5505_seamless.png": [
+1671087,
+0.30731
+],
+"textures_pk01__pk01_pan_floor01_local.png": [
+22466,
+0.08494
+],
+"textures_pk01__pk01_panel02_add.png": [
+44719,
+0.05548
+],
+"textures_pk02__pk02_floor02_C.png": [
+2069796,
+0.25152
+],
+"textures_pk02__pk02_floor_cyl01_N.png": [
+1741045,
+0.25552
+],
+"textures_pk__mazy_owall1c.png": [
+50515,
+0.02333
+],
+"textures_pk__pkf_wall5h.png": [
+44668,
+0.02387
+],
+"textures_pk__pkw_tiles02b.png": [
+63439,
+0.02186
+],
+"textures_plants__plant_19.png": [
+1977057,
+0.60799
+],
+"textures_plants__plant_53.png": [
+2076497,
+0.65502
+],
+"textures_plants__plant_59.png": [
+530913,
+0.31928
+]
+},
+"bpng -3 no check": {
+"icon_512__actions-bookmark-new.png": [
+41907,
+0.14226
+],
+"icon_512__actions-view-refresh.png": [
+60088,
+0.12786
+],
+"icon_512__apps-accessories-calculator.png": [
+24817,
+0.11795
+],
+"icon_512__status-dialog-information.png": [
+88363,
+0.14883
+],
+"icon_64__actions-edit-find-replace.png": [
+4789,
+0.01029
+],
+"icon_64__apps-preferences-desktop-assistive-technology.png": [
+4777,
+0.01104
+],
+"icon_64__status-network-offline.png": [
+4420,
+0.01074
+],
+"photo_kodak__kodim04.png": [
+601205,
+0.19662
+],
+"photo_kodak__kodim08.png": [
+737718,
+0.16354
+],
+"photo_kodak__kodim09.png": [
+524732,
+0.17529
+],
+"photo_kodak__kodim17.png": [
+568934,
+0.22377
+],
+"photo_tecnick__RGB_OR_1200x1200_008.png": [
+2437232,
+0.31164
+],
+"photo_tecnick__RGB_OR_1200x1200_067.png": [
+2207410,
+0.31515
+],
+"photo_tecnick__RGB_OR_1200x1200_068.png": [
+1297709,
+0.32971
+],
+"photo_wikipedia__009.png": [
+1653431,
+0.28266
+],
+"photo_wikipedia__027.png": [
+2019552,
+0.21536
+],
+"photo_wikipedia__035.png": [
+1597782,
+0.30649
+],
+"pngimg__anime_girl_PNG22.png": [
+304716,
+0.17148
+],
+"pngimg__floral_frame_PNG53.png": [
+1299846,
+0.26366
+],
+"pngimg__iphone_12_PNG37.png": [
+518581,
+0.35976
+],
+"pngimg__lighter_PNG11167.png": [
+3222534,
+0.58656
+],
+"screenshot_game__Biniax2_screenshot.png": [
+186372,
+0.17138
+],
+"screenshot_game__Everything_screnshot_06.png": [
+901911,
+0.41281
+],
+"screenshot_game__Fantastic_Contraption_VR_screenshot_06.png": [
+312308,
+0.25174
+],
+"screenshot_game__Kikinanobot.png": [
+94072,
+0.2721
+],
+"screenshot_game__Town_of_Xenon.png": [
+7024,
+0.08246
+],
+"screenshot_web__duckduckgo.com.png": [
+210304,
+0.3111
+],
+"screenshot_web__en.wikipedia.org.png": [
+950262,
+0.5021
+],
+"screenshot_web__nytimes.com.png": [
+2067880,
+0.87829
+],
+"screenshot_web__stripe.com.png": [
+707921,
+1.0854
+],
+"textures_photo__IMGP5480_seamless.png": [
+1555422,
+0.264
+],
+"textures_photo__IMGP5505_seamless.png": [
+1671087,
+0.30797
+],
+"textures_pk01__pk01_pan_floor01_local.png": [
+22466,
+0.08464
+],
+"textures_pk01__pk01_panel02_add.png": [
+44719,
+0.04873
+],
+"textures_pk02__pk02_floor02_C.png": [
+2069796,
+0.24986
+],
+"textures_pk02__pk02_floor_cyl01_N.png": [
+1741045,
+0.25035
+],
+"textures_pk__mazy_owall1c.png": [
+50515,
+0.02297
+],
+"textures_pk__pkf_wall5h.png": [
+44668,
+0.02458
+],
+"textures_pk__pkw_tiles02b.png": [
+63439,
+0.02144
+],
+"textures_plants__plant_19.png": [
+1977057,
+0.68191
+],
+"textures_plants__plant_53.png": [
+2076497,
+0.6481
+],
+"textures_plants__plant_59.png": [
+530913,
+0.29553
+]
+},
+"bpng -4": {
+"icon_512__actions-bookmark-new.png": [
+41829,
+1.57287
+],
+"icon_512__actions-view-refresh.png": [
+60011,
+1.22354
+],
+"icon_512__apps-accessories-calculator.png": [
+24760,
+0.8075
+],
+"icon_512__status-dialog-information.png": [
+87858,
+1.4403
+],
+"icon_64__actions-edit-find-replace.png": [
+4785,
+0.031
+],
+"icon_64__apps-preferences-desktop-assistive-technology.png": [
+4763,
+0.03775
+],
+"icon_64__status-network-offline.png": [
+4416,
+0.03134
+],
+"photo_kodak__kodim04.png": [
+600456,
+2.51478
+],
+"photo_kodak__kodim08.png": [
+736679,
+0.94306
+],
+"photo_kodak__kodim09.png": [
+524764,
+2.00694
+],
+"photo_kodak__kodim17.png": [
+566957,
+3.68127
+],
+"photo_tecnick__RGB_OR_1200x1200_008.png": [
+2424894,
+5.06568
+],
+"photo_tecnick__RGB_OR_1200x1200_067.png": [
+2207513,
+7.07749
+],
+"photo_tecnick__RGB_OR_1200x1200_068.png": [
+1296010,
+3.82848
+],
+"photo_wikipedia__009.png": [
+1651742,
+5.19431
+],
+"photo_wikipedia__027.png": [
+2017288,
+2.30437
+],
+"photo_wikipedia__035.png": [
+1596937,
+8.179
+],
+"pngimg__anime_girl_PNG22.png": [
+304735,
+2.79351
+],
+"pngimg__floral_frame_PNG53.png": [
+1300130,
+2.79988
+],
+"pngimg__iphone_12_PNG37.png": [
+518456,
+3.34954
+],
+"pngimg__lighter_PNG11167.png": [
+3218112,
+7.75432
+],
+"screenshot_game__Biniax2_screenshot.png": [
+186384,
+1.86642
+],
+"screenshot_game__Everything_screnshot_06.png": [
+901218,
+13.66391
+],
+"screenshot_game__Fantastic_Contraption_VR_screenshot_06.png": [
+311713,
+4.49855
+],
+"screenshot_game__Kikinanobot.png": [
+93843,
+4.19573
+],
+"screenshot_game__Town_of_Xenon.png": [
+7003,
+0.43843
+],
+"screenshot_web__duckduckgo.com.png": [
+208632,
+2.71
+],
+"screenshot_web__en.wikipedia.org.png": [
+931203,
+6.27764
+],
+"screenshot_web__nytimes.com.png": [
+2064667,
+12.16673
+],
+"screenshot_web__stripe.com.png": [
+705542,
+12.33545
+],
+"textures_photo__IMGP5480_seamless.png": [
+1555143,
+4.6928
+],
+"textures_photo__IMGP5505_seamless.png": [
+1665213,
+5.38495
+],
+"textures_pk01__pk01_pan_floor01_local.png": [
+22459,
+0.41873
+],
+"textures_pk01__pk01_panel02_add.png": [
+44685,
+0.21895
+],
+"textures_pk02__pk02_floor02_C.png": [
+2069146,
+2.73828
+],
+"textures_pk02__pk02_floor_cyl01_N.png": [
+1740473,
+4.21343
+],
+"textures_pk__mazy_owall1c.png": [
+50468,
+0.05903
+],
+"textures_pk__pkf_wall5h.png": [
+43177,
+0.05212
+],
+"textures_pk__pkw_tiles02b.png": [
+63439,
+0.03735
+],
+"textures_plants__plant_19.png": [
+1976052,
+17.76955
+],
+"textures_plants__plant_53.png": [
+2075056,
+20.02647
+],
+"textures_plants__plant_59.png": [
+530133,
+11.07601
+]
+},
+"fin -o0": {
+"icon_512__actions-bookmark-new.png": [
+59907,
+0.00321
+],
+"icon_512__actions-view-refresh.png": [
+92501,
+0.00317
+],
+"icon_512__apps-accessories-calculator.png": [
+34933,
+0.0029
+],
+"icon_512__status-dialog-information.png": [
+114856,
+0.00331
+],
+"icon_64__actions-edit-find-replace.png": [
+5910,
+0.00206
+],
+"icon_64__apps-preferences-desktop-assistive-technology.png": [
+6692,
+0.00207
+],
+"icon_64__status-network-offline.png": [
+5399,
+0.00201
+],
+"photo_kodak__kodim04.png": [
+673300,
+0.00529
+],
+"photo_kodak__kodim08.png": [
+811744,
+0.0059
+],
+"photo_kodak__kodim09.png": [
+628424,
+0.00537
+],
+"photo_kodak__kodim17.png": [
+665948,
+0.00515
+],
+"photo_tecnick__RGB_OR_1200x1200_008.png": [
+2504888,
+0.01307
+],
+"photo_tecnick__RGB_OR_1200x1200_067.png": [
+2259080,
+0.01333
+],
+"photo_tecnick__RGB_OR_1200x1200_068.png": [
+1341897,
+0.0129
+],
+"photo_wikipedia__009.png": [
+1902320,
+0.01036
+],
+"photo_wikipedia__027.png": [
+2076960,
+0.01187
+],
+"photo_wikipedia__035.png": [
+1635673,
+0.01215
+],
+"pngimg__anime_girl_PNG22.png": [
+338873,
+0.00442
+],
+"pngimg__floral_frame_PNG53.png": [
+1471621,
+0.00952
+],
+"pngimg__iphone_12_PNG37.png": [
+546364,
+0.01345
+],
+"pngimg__lighter_PNG11167.png": [
+3625549,
+0.0199
+],
+"screenshot_game__Biniax2_screenshot.png": [
+215584,
+0.00397
+],
+"screenshot_game__Everything_screnshot_06.png": [
+941500,
+0.00864
+],
+"screenshot_game__Fantastic_Contraption_VR_screenshot_06.png": [
+369987,
+0.006
+],
+"screenshot_game__Kikinanobot.png": [
+142606,
+0.00488
+],
+"screenshot_game__Town_of_Xenon.png": [
+10889,
+0.0027
+],
+"screenshot_web__duckduckgo.com.png": [
+289177,
+0.0058
+],
+"screenshot_web__en.wikipedia.org.png": [
+1292769,
+0.01017
+],
+"screenshot_web__nytimes.com.png": [
+2497289,
+0.01822
+],
+"screenshot_web__stripe.com.png": [
+1044026,
+0.0127
+],
+"textures_photo__IMGP5480_seamless.png": [
+2188803,
+0.01159
+],
+"textures_photo__IMGP5505_seamless.png": [
+2017495,
+0.01142
+],
+"textures_pk01__pk01_pan_floor01_local.png": [
+24889,
+0.00263
+],
+"textures_pk01__pk01_panel02_add.png": [
+48559,
+0.00244
+],
+"textures_pk02__pk02_floor02_C.png": [
+2108283,
+0.01307
+],
+"textures_pk02__pk02_floor_cyl01_N.png": [
+1922159,
+0.01241
+],
+"textures_pk__mazy_owall1c.png": [
+55728,
+0.00212
+],
+"textures_pk__pkf_wall5h.png": [
+46199,
+0.00222
+],
+"textures_pk__pkw_tiles02b.png": [
+64297,
+0.00205
+],
+"textures_plants__plant_19.png": [
+2072649,
+0.01583
+],
+"textures_plants__plant_53.png": [
+2742849,
+0.01608
+],
+"textures_plants__plant_59.png": [
+564621,
+0.007
+]
+},
+"fin -o0 check": {
+"icon_512__actions-bookmark-new.png": [
+59907,
+0.00642
+],
+"icon_512__actions-view-refresh.png": [
+92501,
+0.0073
+],
+"icon_512__apps-accessories-calculator.png": [
+34933,
+0.0049
+],
+"icon_512__status-dialog-information.png": [
+114856,
+0.00772
+],
+"icon_64__actions-edit-find-replace.png": [
+5910,
+0.00219
+],
+"icon_64__apps-preferences-desktop-assistive-technology.png": [
+6692,
+0.0023
+],
+"icon_64__status-network-offline.png": [
+5399,
+0.00215
+],
+"photo_kodak__kodim04.png": [
+673300,
+0.02285
+],
+"photo_kodak__kodim08.png": [
+811744,
+0.02569
+],
+"photo_kodak__kodim09.png": [
+628424,
+0.02177
+],
+"photo_kodak__kodim17.png": [
+665948,
+0.02169
+],
+"photo_tecnick__RGB_OR_1200x1200_008.png": [
+2504888,
+0.08721
+],
+"photo_tecnick__RGB_OR_1200x1200_067.png": [
+2259080,
+0.08039
+],
+"photo_tecnick__RGB_OR_1200x1200_068.png": [
+1341897,
+0.06793
+],
+"photo_wikipedia__009.png": [
+1902320,
+0.05558
+],
+"photo_wikipedia__027.png": [
+2076960,
+0.06411
+],
+"photo_wikipedia__035.png": [
+1635673,
+0.0654
+],
+"pngimg__anime_girl_PNG22.png": [
+338873,
+0.01386
+],
+"pngimg__floral_frame_PNG53.png": [
+1471621,
+0.0252
+],
+"pngimg__iphone_12_PNG37.png": [
+546364,
+0.02064
+],
+"pngimg__lighter_PNG11167.png": [
+3625549,
+0.05781
+],
+"screenshot_game__Biniax2_screenshot.png": [
+215584,
+0.01044
+],
+"screenshot_game__Everything_screnshot_06.png": [
+941500,
+0.04505
+],
+"screenshot_game__Fantastic_Contraption_VR_screenshot_06.png": [
+369987,
+0.02249
+],
+"screenshot_game__Kikinanobot.png": [
+142606,
+0.01572
+],
+"screenshot_game__Town_of_Xenon.png": [
+10889,
+0.00345
+],
+"screenshot_web__duckduckgo.com.png": [
+289177,
+0.01963
+],
+"screenshot_web__en.wikipedia.org.png": [
+1292769,
+0.05569
+],
+"screenshot_web__nytimes.com.png": [
+2497289,
+0.11983
+],
+"screenshot_web__stripe.com.png": [
+1044026,
+0.09344
+],
+"textures_photo__IMGP5480_seamless.png": [
+2188803,
+0.05985
+],
+"textures_photo__IMGP5505_seamless.png": [
+2017495,
+0.06038
+],
+"textures_pk01__pk01_pan_floor01_local.png": [
+24889,
+0.00358
+],
+"textures_pk01__pk01_panel02_add.png": [
+48559,
+0.00391
+],
+"textures_pk02__pk02_floor02_C.png": [
+2108283,
+0.06926
+],
+"textures_pk02__pk02_floor_cyl01_N.png": [
+1922159,
+0.06118
+],
+"textures_pk__mazy_owall1c.png": [
+55728,
+0.00271
+],
+"textures_pk__pkf_wall5h.png": [
+46199,
+0.00261
+],
+"textures_pk__pkw_tiles02b.png": [
+64297,
+0.00327
+],
+"textures_plants__plant_19.png": [
+2072649,
+0.09267
+],
+"textures_plants__plant_53.png": [
+2742849,
+0.09919
+],
+"textures_plants__plant_59.png": [
+564621,
+0.03258
+]
+},
+"fin -o1": {
+"icon_512__actions-bookmark-new.png": [
+47522,
+0.01618
+],
+"icon_512__actions-view-refresh.png": [
+64420,
+0.01778
+],
+"icon_512__apps-accessories-calculator.png": [
+28236,
+0.01413
+],
+"icon_512__status-dialog-information.png": [
+92634,
+0.01902
+],
+"icon_64__actions-edit-find-replace.png": [
+5070,
+0.00398
+],
+"icon_64__apps-preferences-desktop-assistive-technology.png": [
+4937,
+0.00431
+],
+"icon_64__status-network-offline.png": [
+4550,
+0.00417
+],
+"photo_kodak__kodim04.png": [
+621838,
+0.02522
+],
+"photo_kodak__kodim08.png": [
+752837,
+0.02154
+],
+"photo_kodak__kodim09.png": [
+554586,
+0.02787
+],
+"photo_kodak__kodim17.png": [
+587442,
+0.02421
+],
+"photo_tecnick__RGB_OR_1200x1200_008.png": [
+2446225,
+0.0553
+],
+"photo_tecnick__RGB_OR_1200x1200_067.png": [
+2203413,
+0.0821
+],
+"photo_tecnick__RGB_OR_1200x1200_068.png": [
+1308684,
+0.0463
+],
+"photo_wikipedia__009.png": [
+1695205,
+0.04207
+],
+"photo_wikipedia__027.png": [
+2024097,
+0.04407
+],
+"photo_wikipedia__035.png": [
+1598662,
+0.05274
+],
+"pngimg__anime_girl_PNG22.png": [
+314483,
+0.01684
+],
+"pngimg__floral_frame_PNG53.png": [
+1357222,
+0.05988
+],
+"pngimg__iphone_12_PNG37.png": [
+546364,
+0.04085
+],
+"pngimg__lighter_PNG11167.png": [
+3342748,
+0.08987
+],
+"screenshot_game__Biniax2_screenshot.png": [
+191929,
+0.01546
+],
+"screenshot_game__Everything_screnshot_06.png": [
+909638,
+0.05807
+],
+"screenshot_game__Fantastic_Contraption_VR_screenshot_06.png": [
+330882,
+0.04134
+],
+"screenshot_game__Kikinanobot.png": [
+108684,
+0.03566
+],
+"screenshot_game__Town_of_Xenon.png": [
+7735,
+0.00883
+],
+"screenshot_web__duckduckgo.com.png": [
+221833,
+0.06078
+],
+"screenshot_web__en.wikipedia.org.png": [
+966851,
+0.07542
+],
+"screenshot_web__nytimes.com.png": [
+2096436,
+0.15459
+],
+"screenshot_web__stripe.com.png": [
+840646,
+0.20646
+],
+"textures_photo__IMGP5480_seamless.png": [
+1620673,
+0.05482
+],
+"textures_photo__IMGP5505_seamless.png": [
+1707996,
+0.05938
+],
+"textures_pk01__pk01_pan_floor01_local.png": [
+23190,
+0.00813
+],
+"textures_pk01__pk01_panel02_add.png": [
+45295,
+0.00666
+],
+"textures_pk02__pk02_floor02_C.png": [
+2070220,
+0.04494
+],
+"textures_pk02__pk02_floor_cyl01_N.png": [
+1753935,
+0.06362
+],
+"textures_pk__mazy_owall1c.png": [
+50910,
+0.01058
+],
+"textures_pk__pkf_wall5h.png": [
+43344,
+0.0078
+],
+"textures_pk__pkw_tiles02b.png": [
+64108,
+0.00617
+],
+"textures_plants__plant_19.png": [
+1988335,
+0.0876
+],
+"textures_plants__plant_53.png": [
+2175388,
+0.09381
+],
+"textures_plants__plant_59.png": [
+537502,
+0.04178
+]
+},
+"fin -o1 check": {
+"icon_512__actions-bookmark-new.png": [
+47522,
+0.01801
+],
+"icon_512__actions-view-refresh.png": [
+64420,
+0.01979
+],
+"icon_512__apps-accessories-calculator.png": [
+28236,
+0.01612
+],
+"icon_512__status-dialog-information.png": [
+92634,
+0.02192
+],
+"icon_64__actions-edit-find-replace.png": [
+5070,
+0.00409
+],
+"icon_64__apps-preferences-desktop-assistive-technology.png": [
+4937,
+0.00444
+],
+"icon_64__status-network-offline.png": [
+4550,
+0.00438
+],
+"photo_kodak__kodim04.png": [
+621838,
+0.03464
+],
+"photo_kodak__kodim08.png": [
+752837,
+0.03387
+],
+"photo_kodak__kodim09.png": [
+554586,
+0.03687
+],
+"photo_kodak__kodim17.png": [
+587442,
+0.03277
+],
+"photo_tecnick__RGB_OR_1200x1200_008.png": [
+2446225,
+0.10045
+],
+"photo_tecnick__RGB_OR_1200x1200_067.png": [
+2203413,
+0.11968
+],
+"photo_tecnick__RGB_OR_1200x1200_068.png": [
+1308684,
+0.08018
+],
+"photo_wikipedia__009.png": [
+1695205,
+0.0656
+],
+"photo_wikipedia__027.png": [
+2024097,
+0.07433
+],
+"photo_wikipedia__035.png": [
+1598662,
+0.08538
+],
+"pngimg__anime_girl_PNG22.png": [
+314483,
+0.02132
+],
+"pngimg__floral_frame_PNG53.png": [
+1357222,
+0.07638
+],
+"pngimg__iphone_12_PNG37.png": [
+546364,
+0.04057
+],
+"pngimg__lighter_PNG11167.png": [
+3342748,
+0.14714
+],
+"screenshot_game__Biniax2_screenshot.png": [
+191929,
+0.01962
+],
+"screenshot_game__Everything_screnshot_06.png": [
+909638,
+0.08397
+],
+"screenshot_game__Fantastic_Contraption_VR_screenshot_06.png": [
+330882,
+0.05239
+],
+"screenshot_game__Kikinanobot.png": [
+108684,
+0.04304
+],
+"screenshot_game__Town_of_Xenon.png": [
+7735,
+0.00936
+],
+"screenshot_web__duckduckgo.com.png": [
+221833,
+0.07289
+],
+"screenshot_web__en.wikipedia.org.png": [
+966851,
+0.09639
+],
+"screenshot_web__nytimes.com.png": [
+2096436,
+0.20858
+],
+"screenshot_web__stripe.com.png": [
+840646,
+0.26108
+],
+"textures_photo__IMGP5480_seamless.png": [
+1620673,
+0.07594
+],
+"textures_photo__IMGP5505_seamless.png": [
+1707996,
+0.08478
+],
+"textures_pk01__pk01_pan_floor01_local.png": [
+23190,
+0.00884
+],
+"textures_pk01__pk01_panel02_add.png": [
+45295,
+0.00787
+],
+"textures_pk02__pk02_floor02_C.png": [
+2070220,
+0.07893
+],
+"textures_pk02__pk02_floor_cyl01_N.png": [
+1753935,
+0.08806
+],
+"textures_pk__mazy_owall1c.png": [
+50910,
+0.01141
+],
+"textures_pk__pkf_wall5h.png": [
+43344,
+0.0086
+],
+"textures_pk__pkw_tiles02b.png": [
+64108,
+0.00692
+],
+"textures_plants__plant_19.png": [
+1988335,
+0.13894
+],
+"textures_plants__plant_53.png": [
+2175388,
+0.1256
+],
+"textures_plants__plant_59.png": [
+537502,
+0.06001
+]
+},
+"fin -o2": {
+"icon_512__actions-bookmark-new.png": [
+44851,
+0.05139
+],
+"icon_512__actions-view-refresh.png": [
+62349,
+0.04504
+],
+"icon_512__apps-accessories-calculator.png": [
+25911,
+0.04646
+],
+"icon_512__status-dialog-information.png": [
+90248,
+0.03193
+],
+"icon_64__actions-edit-find-replace.png": [
+4837,
+0.00617
+],
+"icon_64__apps-preferences-desktop-assistive-technology.png": [
+4870,
+0.00598
+],
+"icon_64__status-network-offline.png": [
+4477,
+0.00632
+],
+"photo_kodak__kodim04.png": [
+614944,
+0.0389
+],
+"photo_kodak__kodim08.png": [
+744396,
+0.02912
+],
+"photo_kodak__kodim09.png": [
+542113,
+0.04112
+],
+"photo_kodak__kodim17.png": [
+586017,
+0.03547
+],
+"photo_tecnick__RGB_OR_1200x1200_008.png": [
+2435388,
+0.09635
+],
+"photo_tecnick__RGB_OR_1200x1200_067.png": [
+2205022,
+0.09568
+],
+"photo_tecnick__RGB_OR_1200x1200_068.png": [
+1297304,
+0.09566
+],
+"photo_wikipedia__009.png": [
+1662861,
+0.08139
+],
+"photo_wikipedia__027.png": [
+2021197,
+0.0572
+],
+"photo_wikipedia__035.png": [
+1597912,
+0.07014
+],
+"pngimg__anime_girl_PNG22.png": [
+308363,
+0.03915
+],
+"pngimg__floral_frame_PNG53.png": [
+1308951,
+0.07196
+],
+"pngimg__iphone_12_PNG37.png": [
+546364,
+0.08238
+],
+"pngimg__lighter_PNG11167.png": [
+3266844,
+0.1776
+],
+"screenshot_game__Biniax2_screenshot.png": [
+189892,
+0.03476
+],
+"screenshot_game__Everything_screnshot_06.png": [
+906094,
+0.09149
+],
+"screenshot_game__Fantastic_Contraption_VR_screenshot_06.png": [
+317886,
+0.07518
+],
+"screenshot_game__Kikinanobot.png": [
+100408,
+0.10489
+],
+"screenshot_game__Town_of_Xenon.png": [
+7228,
+0.02825
+],
+"screenshot_web__duckduckgo.com.png": [
+217240,
+0.15379
+],
+"screenshot_web__en.wikipedia.org.png": [
+940177,
+0.17081
+],
+"screenshot_web__nytimes.com.png": [
+2075737,
+0.2638
+],
+"screenshot_web__stripe.com.png": [
+795928,
+0.38291
+],
+"textures_photo__IMGP5480_seamless.png": [
+1597177,
+0.07683
+],
+"textures_photo__IMGP5505_seamless.png": [
+1704415,
+0.0691
+],
+"textures_pk01__pk01_pan_floor01_local.png": [
+23054,
+0.02344
+],
+"textures_pk01__pk01_panel02_add.png": [
+45224,
+0.01631
+],
+"textures_pk02__pk02_floor02_C.png": [
+2070053,
+0.08278
+],
+"textures_pk02__pk02_floor_cyl01_N.png": [
+1742949,
+0.09308
+],
+"textures_pk__mazy_owall1c.png": [
+50697,
+0.01069
+],
+"textures_pk__pkf_wall5h.png": [
+43186,
+0.01051
+],
+"textures_pk__pkw_tiles02b.png": [
+63980,
+0.00909
+],
+"textures_plants__plant_19.png": [
+1992968,
+0.13635
+],
+"textures_plants__plant_53.png": [
+2087729,
+0.17935
+],
+"textures_plants__plant_59.png": [
+538966,
+0.074
+]
+},
+"fin -o2 check": {
+"icon_512__actions-bookmark-new.png": [
+44851,
+0.0554
+],
+"icon_512__actions-view-refresh.png": [
+62349,
+0.04501
+],
+"icon_512__apps-accessories-calculator.png": [
+25911,
+0.04669
+],
+"icon_512__status-dialog-information.png": [
+90248,
+0.03416
+],
+"icon_64__actions-edit-find-replace.png": [
+4837,
+0.00613
+],
+"icon_64__apps-preferences-desktop-assistive-technology.png": [
+4870,
+0.00608
+],
+"icon_64__status-network-offline.png": [
+4477,
+0.00656
+],
+"photo_kodak__kodim04.png": [
+614944,
+0.04776
+],
+"photo_kodak__kodim08.png": [
+744396,
+0.04086
+],
+"photo_kodak__kodim09.png": [
+542113,
+0.04878
+],
+"photo_kodak__kodim17.png": [
+586017,
+0.04423
+],
+"photo_tecnick__RGB_OR_1200x1200_008.png": [
+2435388,
+0.14109
+],
+"photo_tecnick__RGB_OR_1200x1200_067.png": [
+2205022,
+0.13427
+],
+"photo_tecnick__RGB_OR_1200x1200_068.png": [
+1297304,
+0.12165
+],
+"photo_wikipedia__009.png": [
+1662861,
+0.10359
+],
+"photo_wikipedia__027.png": [
+2021197,
+0.08459
+],
+"photo_wikipedia__035.png": [
+1597912,
+0.10299
+],
+"pngimg__anime_girl_PNG22.png": [
+308363,
+0.04368
+],
+"pngimg__floral_frame_PNG53.png": [
+1308951,
+0.09135
+],
+"pngimg__iphone_12_PNG37.png": [
+546364,
+0.0774
+],
+"pngimg__lighter_PNG11167.png": [
+3266844,
+0.23176
+],
+"screenshot_game__Biniax2_screenshot.png": [
+189892,
+0.03778
+],
+"screenshot_game__Everything_screnshot_06.png": [
+906094,
+0.12057
+],
+"screenshot_game__Fantastic_Contraption_VR_screenshot_06.png": [
+317886,
+0.08293
+],
+"screenshot_game__Kikinanobot.png": [
+100408,
+0.11231
+],
+"screenshot_game__Town_of_Xenon.png": [
+7228,
+0.02846
+],
+"screenshot_web__duckduckgo.com.png": [
+217240,
+0.16353
+],
+"screenshot_web__en.wikipedia.org.png": [
+940177,
+0.19099
+],
+"screenshot_web__nytimes.com.png": [
+2075737,
+0.31851
+],
+"screenshot_web__stripe.com.png": [
+795928,
+0.43577
+],
+"textures_photo__IMGP5480_seamless.png": [
+1597177,
+0.09898
+],
+"textures_photo__IMGP5505_seamless.png": [
+1704415,
+0.09176
+],
+"textures_pk01__pk01_pan_floor01_local.png": [
+23054,
+0.02454
+],
+"textures_pk01__pk01_panel02_add.png": [
+45224,
+0.01735
+],
+"textures_pk02__pk02_floor02_C.png": [
+2070053,
+0.1124
+],
+"textures_pk02__pk02_floor_cyl01_N.png": [
+1742949,
+0.11648
+],
+"textures_pk__mazy_owall1c.png": [
+50697,
+0.01152
+],
+"textures_pk__pkf_wall5h.png": [
+43186,
+0.01106
+],
+"textures_pk__pkw_tiles02b.png": [
+63980,
+0.00993
+],
+"textures_plants__plant_19.png": [
+1992968,
+0.18547
+],
+"textures_plants__plant_53.png": [
+2087729,
+0.20909
+],
+"textures_plants__plant_59.png": [
+538966,
+0.08935
+]
+},
+"fin -o3": {
+"icon_512__actions-bookmark-new.png": [
+42071,
+0.27514
+],
+"icon_512__actions-view-refresh.png": [
+60640,
+0.25248
+],
+"icon_512__apps-accessories-calculator.png": [
+24585,
+0.21138
+],
+"icon_512__status-dialog-information.png": [
+88137,
+0.17492
+],
+"icon_64__actions-edit-find-replace.png": [
+4824,
+0.01726
+],
+"icon_64__apps-preferences-desktop-assistive-technology.png": [
+4816,
+0.01687
+],
+"icon_64__status-network-offline.png": [
+4426,
+0.01945
+],
+"photo_kodak__kodim04.png": [
+600801,
+0.23055
+],
+"photo_kodak__kodim08.png": [
+740758,
+0.21705
+],
+"photo_kodak__kodim09.png": [
+521817,
+0.22397
+],
+"photo_kodak__kodim17.png": [
+567261,
+0.19454
+],
+"photo_tecnick__RGB_OR_1200x1200_008.png": [
+2427902,
+0.52365
+],
+"photo_tecnick__RGB_OR_1200x1200_067.png": [
+2195302,
+0.53133
+],
+"photo_tecnick__RGB_OR_1200x1200_068.png": [
+1292388,
+0.3789
+],
+"photo_wikipedia__009.png": [
+1655246,
+0.37386
+],
+"photo_wikipedia__027.png": [
+2019152,
+0.23794
+],
+"photo_wikipedia__035.png": [
+1595633,
+0.48155
+],
+"pngimg__anime_girl_PNG22.png": [
+305551,
+0.14411
+],
+"pngimg__floral_frame_PNG53.png": [
+1300912,
+0.25341
+],
+"pngimg__iphone_12_PNG37.png": [
+546364,
+0.3397
+],
+"pngimg__lighter_PNG11167.png": [
+3232730,
+0.72867
+],
+"screenshot_game__Biniax2_screenshot.png": [
+187050,
+0.19739
+],
+"screenshot_game__Everything_screnshot_06.png": [
+902956,
+0.57604
+],
+"screenshot_game__Fantastic_Contraption_VR_screenshot_06.png": [
+313631,
+0.41109
+],
+"screenshot_game__Kikinanobot.png": [
+94846,
+0.5563
+],
+"screenshot_game__Town_of_Xenon.png": [
+7069,
+0.19844
+],
+"screenshot_web__duckduckgo.com.png": [
+208856,
+0.71014
+],
+"screenshot_web__en.wikipedia.org.png": [
+930813,
+0.97681
+],
+"screenshot_web__nytimes.com.png": [
+2056782,
+1.75085
+],
+"screenshot_web__stripe.com.png": [
+739196,
+2.0325
+],
+"textures_photo__IMGP5480_seamless.png": [
+1559165,
+0.33494
+],
+"textures_photo__IMGP5505_seamless.png": [
+1669728,
+0.3704
+],
+"textures_pk01__pk01_pan_floor01_local.png": [
+22520,
+0.1131
+],
+"textures_pk01__pk01_panel02_add.png": [
+44801,
+0.07478
+],
+"textures_pk02__pk02_floor02_C.png": [
+2069652,
+0.29811
+],
+"textures_pk02__pk02_floor_cyl01_N.png": [
+1742642,
+0.47028
+],
+"textures_pk__mazy_owall1c.png": [
+50665,
+0.05837
+],
+"textures_pk__pkf_wall5h.png": [
+43094,
+0.07782
+],
+"textures_pk__pkw_tiles02b.png": [
+63922,
+0.0538
+],
+"textures_plants__plant_19.png": [
+1981326,
+0.47939
+],
+"textures_plants__plant_53.png": [
+2071541,
+0.55985
+],
+"textures_plants__plant_59.png": [
+532287,
+0.43796
+]
+},
+"fin -o3 check": {
+"icon_512__actions-bookmark-new.png": [
+42071,
+0.27051
+],
+"icon_512__actions-view-refresh.png": [
+60640,
+0.25426
+],
+"icon_512__apps-accessories-calculator.png": [
+24585,
+0.21803
+],
+"icon_512__status-dialog-information.png": [
+88137,
+0.17734
+],
+"icon_64__actions-edit-find-replace.png": [
+4824,
+0.01716
+],
+"icon_64__apps-preferences-desktop-assistive-technology.png": [
+4816,
+0.01708
+],
+"icon_64__status-network-offline.png": [
+4426,
+0.01955
+],
+"photo_kodak__kodim04.png": [
+600801,
+0.23791
+],
+"photo_kodak__kodim08.png": [
+740758,
+0.22781
+],
+"photo_kodak__kodim09.png": [
+521817,
+0.22992
+],
+"photo_kodak__kodim17.png": [
+567261,
+0.20431
+],
+"photo_tecnick__RGB_OR_1200x1200_008.png": [
+2427902,
+0.55374
+],
+"photo_tecnick__RGB_OR_1200x1200_067.png": [
+2195302,
+0.48037
+],
+"photo_tecnick__RGB_OR_1200x1200_068.png": [
+1292388,
+0.42006
+],
+"photo_wikipedia__009.png": [
+1655246,
+0.40201
+],
+"photo_wikipedia__027.png": [
+2019152,
+0.26458
+],
+"photo_wikipedia__035.png": [
+1595633,
+0.50431
+],
+"pngimg__anime_girl_PNG22.png": [
+305551,
+0.15103
+],
+"pngimg__floral_frame_PNG53.png": [
+1300912,
+0.27164
+],
+"pngimg__iphone_12_PNG37.png": [
+546364,
+0.33784
+],
+"pngimg__lighter_PNG11167.png": [
+3232730,
+0.78151
+],
+"screenshot_game__Biniax2_screenshot.png": [
+187050,
+0.20265
+],
+"screenshot_game__Everything_screnshot_06.png": [
+902956,
+0.61402
+],
+"screenshot_game__Fantastic_Contraption_VR_screenshot_06.png": [
+313631,
+0.41155
+],
+"screenshot_game__Kikinanobot.png": [
+94846,
+0.56359
+],
+"screenshot_game__Town_of_Xenon.png": [
+7069,
+0.19816
+],
+"screenshot_web__duckduckgo.com.png": [
+208856,
+0.71643
+],
+"screenshot_web__en.wikipedia.org.png": [
+930813,
+1.00792
+],
+"screenshot_web__nytimes.com.png": [
+2056782,
+1.82202
+],
+"screenshot_web__stripe.com.png": [
+739196,
+2.08581
+],
+"textures_photo__IMGP5480_seamless.png": [
+1559165,
+0.34775
+],
+"textures_photo__IMGP5505_seamless.png": [
+1669728,
+0.4011
+],
+"textures_pk01__pk01_pan_floor01_local.png": [
+22520,
+0.11363
+],
+"textures_pk01__pk01_panel02_add.png": [
+44801,
+0.07538
+],
+"textures_pk02__pk02_floor02_C.png": [
+2069652,
+0.32454
+],
+"textures_pk02__pk02_floor_cyl01_N.png": [
+1742642,
+0.49805
+],
+"textures_pk__mazy_owall1c.png": [
+50665,
+0.05933
+],
+"textures_pk__pkf_wall5h.png": [
+43094,
+0.07772
+],
+"textures_pk__pkw_tiles02b.png": [
+63922,
+0.05479
+],
+"textures_plants__plant_19.png": [
+1981326,
+0.52993
+],
+"textures_plants__plant_53.png": [
+2071541,
+0.59239
+],
+"textures_plants__plant_59.png": [
+532287,
+0.45493
+]
+}
+}

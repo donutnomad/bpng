@@ -142,7 +142,7 @@ chart($('#curve'), (s, mark, W, H) => {
 });
 
 const bars = (id, rows, label) => { const m = Math.max(...rows.map(r => r[2])); $(id).append(...rows.map(([n, sub, v, me]) => { const d = el('div'), a = el('div', 'nm', n), t = el('div', 'track'), i = el('i', me ? 'me' : ''), s = el('b', '', label(v)); if (sub) a.append(el('small', '', sub)); i.style.width = `calc((100% - 96px) * ${v / m})`; t.append(i, s); d.append(a, t); return d; })); };
-bars('#time', [['bpng -3', '36.51 MB', 13.39, 1], ['FinPNG -o3', '36.52 MB', 16.55], ['oxipng -o max', '36.80 MB', 49.4], ['ECT -9', '36.58 MB', 260.6], ['zopflipng', '37.22 MB', 328.6]], v => L.sec(v < 100 ? v.toFixed(1) : v.toFixed(0)));
+bars('#time', [['bpng -3', '36.51 MB', 11.34, 1], ['FinPNG -o3', '36.52 MB', 16.57], ['oxipng -o max', '36.80 MB', 49.4], ['ECT -9', '36.58 MB', 260.6], ['zopflipng', '37.22 MB', 328.6]], v => L.sec(v < 100 ? v.toFixed(1) : v.toFixed(0)));
 
 // Try it: the same encoder, compiled to WebAssembly.
 {

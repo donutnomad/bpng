@@ -90,29 +90,29 @@
     <div class="scroll" style="margin-top:34px"><table>
       <thead><tr><th>Level</th><th>FinPNG</th><th>bpng</th><th>FinPNG quality</th><th>bpng quality</th></tr></thead>
       <tbody>
-        <tr><td><code>-l1</code></td><td>7.87 MB</td><td><b>6.58 MB</b></td><td>69.3</td><td><b>72.4</b></td></tr>
+        <tr><td><code>-l1</code></td><td>7.87 MB</td><td><b>6.58 MB</b></td><td>69.3</td><td><b>72.5</b></td></tr>
         <tr><td><code>-l2</code></td><td>8.80 MB</td><td><b>7.53 MB</b></td><td>73.8</td><td><b>76.9</b></td></tr>
         <tr><td><code>-l3</code>, default</td><td>10.09 MB</td><td>10.12 MB</td><td>80.4</td><td><b>82.8</b></td></tr>
         <tr><td><code>-l4</code></td><td><b>12.93 MB</b></td><td>13.53 MB</td><td>86.7</td><td><b>87.9</b></td></tr>
-        <tr><td><code>-l5</code></td><td><b>15.33 MB</b></td><td>16.40 MB</td><td>89.8</td><td><b>90.1</b></td></tr>
+        <tr><td><code>-l5</code></td><td><b>15.33 MB</b></td><td>16.39 MB</td><td>89.8</td><td><b>90.1</b></td></tr>
       </tbody></table></div>
   </div>
 </div></section>
 
 <section class="band pine" id="lossless"><div class="in">
   <h2>Lossless: the same size without a four-minute wait</h2>
-  <div class="duel"><div><div class="big">13<small>s</small></div><p>bpng -3, down to 36.51 MB</p></div><div><div class="big">261<small>s</small></div><p>ECT -9, down to 36.58 MB</p></div></div>
+  <div class="duel"><div><div class="big">11<small>s</small></div><p>bpng -3, down to 36.51 MB</p></div><div><div class="big">261<small>s</small></div><p>ECT -9, down to 36.58 MB</p></div></div>
   <div class="side">
     <div style="position:static"><h3>Total time of five tools</h3><p class="note" style="margin-bottom:16px">42 pictures, 45.0 MB before. The compressed total is below each name. None of the tools checks its result here.</p></div>
     <div class="bars" id="time"></div>
-    <div style="position:static"><h3>Level by level with FinPNG</h3><p class="note">Here both check the result before writing it. At levels 1 to 3 the sizes differ by only about 0.05%, and bpng does not win every picture: 40 to 50% of them are slightly larger than with FinPNG.</p><p class="note">Measured on a virtual machine with 12 cores of an M4 Pro. oxipng, ECT and zopflipng ran once. bpng also has a slower level 4: 36.44 MB in 216 seconds.</p></div>
+    <div style="position:static"><h3>Level by level with FinPNG</h3><p class="note">Here both check the result before writing it. At levels 1 to 3 the sizes differ by only 0.05% to 0.2%, and bpng does not win every picture: 40 to 50% of them are slightly larger than with FinPNG.</p><p class="note">Measured on a virtual machine with 12 cores of an M4 Pro. oxipng, ECT and zopflipng ran once. bpng also has a slower level 4: 36.44 MB in 187 seconds.</p></div>
     <div class="scroll"><table>
       <thead><tr><th>Level</th><th>FinPNG</th><th>bpng</th><th>FinPNG time</th><th>bpng time</th></tr></thead>
       <tbody>
-        <tr><td>0, fastest</td><td>41.46 MB</td><td><b>40.66 MB</b></td><td>1.71 s</td><td><b>0.43 s</b></td></tr>
-        <tr><td>1</td><td>37.36 MB</td><td><b>37.34 MB</b></td><td>2.75 s</td><td><b>1.86 s</b></td></tr>
-        <tr><td>2, default</td><td>36.89 MB</td><td><b>36.87 MB</b></td><td>4.51 s</td><td><b>3.45 s</b></td></tr>
-        <tr><td>3</td><td>36.52 MB</td><td><b>36.51 MB</b></td><td>18.63 s</td><td><b>14.51 s</b></td></tr>
+        <tr><td>0, fastest</td><td>41.46 MB</td><td><b>40.66 MB</b></td><td>1.54 s</td><td><b>0.40 s</b></td></tr>
+        <tr><td>1</td><td>37.36 MB</td><td><b>37.29 MB</b></td><td>2.58 s</td><td><b>1.58 s</b></td></tr>
+        <tr><td>2, default</td><td>36.89 MB</td><td><b>36.84 MB</b></td><td>3.98 s</td><td><b>2.66 s</b></td></tr>
+        <tr><td>3</td><td>36.52 MB</td><td><b>36.51 MB</b></td><td>17.19 s</td><td><b>11.39 s</b></td></tr>
       </tbody></table></div>
   </div>
 </div></section>
@@ -120,7 +120,7 @@
 <section class="band" id="limits"><div class="in">
   <h2>Where it is not better</h2>
   <div class="cost">
-    <div><b>2 to 5 times slower</b><p>The lossy levels try many settings for each picture. <code>-l3</code> needs 56 seconds for the 42 pictures, FinPNG needs 12.</p></div>
+    <div><b>2 to 3 times slower</b><p>The lossy levels try many settings for each picture. <code>-l3</code> needs 32 seconds for the 42 pictures, FinPNG needs 11.</p></div>
     <div><b>12 not smaller</b><p>With <code>--colors</code>, 12 of the 42 files are not smaller than those of TinyPNG, and one is 31% larger. Five of the 12 lost nothing at all.</p></div>
     <div><b>Other measures</b><p>By PSNR and by SSIM of the color channels, TinyPNG is closer to the original on about two thirds of the pictures.</p></div>
     <div><b>No blind test</b><p>The conclusions rest on measurements and on looking at details. Nobody was asked to judge the pictures. That is why the comparison comes first on this page.</p></div>

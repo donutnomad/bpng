@@ -17,6 +17,7 @@ THEMES = {'light': dict(ink='#10211b', soft='#53655d', line='#dbe3de', mark='#1f
 FONT = '-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC","Noto Sans SC",sans-serif'
 data = open(DOCS + 'data.js').read(); dots, levels = (json.loads(re.search(k + r' = (.*);', data)[1]) for k in ('DOTS', 'LEVELS'))
 lossless = sum(d[3] >= 100 for d in dots)
+TIME = {t: (f'{sum(x[0] for x in v.values()) / 1e6:.2f} MB', sum(x[1] for x in v.values()), round(sum(x[1] for x in v.values()), 1)) for t, v in json.load(open(HERE + '/results/levels_test.json')).items()}
 def text(x, y, s, fill, size=14, anchor='start', w=400): return f'<text x="{x:g}" y="{y:g}" fill="{fill}" font-size="{size}" text-anchor="{anchor}" font-weight="{w}">{html.escape(s)}</text>'
 def diamond(x, y, c, mark="odd"): return f'<rect x="{x - 5.5:.1f}" y="{y - 5.5:.1f}" width="11" height="11" transform="rotate(45 {x:.1f} {y:.1f})" fill="{c[mark]}" stroke="{c["bg"]}" stroke-width="2"/>'
 def circle(x, y, c): return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6.5" fill="{c[0]}" stroke="{c[1]}" stroke-width="2"/>'
@@ -31,7 +32,7 @@ for zh in (0, 1):
     _ = lambda en, cn: cn if zh else en
     for t, c in THEMES.items():
         name = ('zh-' if zh else '') + t; sec = lambda v: _(f'{v} s', f'{v} 秒')
-        svg('time', name, 800, 226, _('Time to compress 42 pictures without loss', '无损压缩 42 张图的耗时'), bars([('bpng -3', '36.51 MB', 13.39, 1, sec(13.4)), ('FinPNG -o3', '36.52 MB', 16.55, 0, sec(16.6)), ('oxipng -o max', '36.80 MB', 49.4, 0, sec(49.4)), ('ECT -9', '36.58 MB', 260.6, 0, sec(261)), ('zopflipng', '37.22 MB', 328.6, 0, sec(329))], c, ''))
+        svg('time', name, 800, 226, _('Time to compress 42 pictures without loss', '无损压缩 42 张图的耗时'), bars([('bpng -3', *TIME['bpng -3 no check'][:2], 1, sec(TIME['bpng -3 no check'][2])), ('FinPNG -o3', *TIME['fin -o3'][:2], 0, sec(TIME['fin -o3'][2])), ('oxipng -o max', '36.80 MB', 49.4, 0, sec(49.4)), ('ECT -9', '36.58 MB', 260.6, 0, sec(261)), ('zopflipng', '37.22 MB', 328.6, 0, sec(329))], c, ''))
 
         X = lambda v: 44 + (v + 22) / 56 * 740; Y = lambda v: 372 - (v + 1.6) / 20 * 330
         o = text(44, 18, _('Upwards: quality', '纵轴：画质差'), c['soft'], 13) + circle(190, 13.5, (c['mark'], c['bg'])) + text(202, 18, _(f'lossy, {len(dots) - lossless} pictures', f'有损结果，{len(dots) - lossless} 张'), c['soft'], 13) + diamond(348, 13.5, c) + text(360, 18, _(f'bpng lost nothing, {lossless} pictures', f'bpng 完全无损，{lossless} 张'), c['soft'], 13)
