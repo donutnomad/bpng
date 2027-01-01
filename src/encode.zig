@@ -592,7 +592,7 @@ pub fn optimize(gpa: Allocator, input: []const u8, o: Options) ![]u8 {
     lap.mark("reduce");
     // Some images are smallest unchanged.
     const wanted = if (sol != null and o.colors != null) false else if (sol) |r| for (ims) |*c| {
-        if (try apng.quickSize(gpa, c) < 1.1 * r.size()) break true;
+        if (try apng.quickSize(gpa, c, false) < 1.1 * r.size()) break true;
     } else false else true;
     if (wanted) {
         var exact: Solution = if (early.valid() and early.work == .rank) blk: {

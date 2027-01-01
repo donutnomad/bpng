@@ -29,6 +29,8 @@ const Band = struct {
     y0: usize,
     y1: usize,
     w: BitWriter = .{},
+    /// Has blocks without compression. Those start on a whole byte, so `w` must do so as well.
+    stored: bool = false,
     adler: u32 = 1,
     strategy: search.Strategy = .none,
     /// What matches at the start of the band may refer to; empty if there are none.
@@ -132,7 +134,8 @@ pub const Encoder = struct {
         // The end of the band before serves as history.
         if (k > 0 and matches) {
             e.bands[k - 1].chosen.wait();
-            try search.apply(e.gpa, e.bands[k - 1].strategy, &f, 1, y0);
+            // The first row of the image has nothing above, all others need the row before.
+            try search.apply(e.gpa, e.bands[k - 1].strategy, &f, @intFromBool(top > 0), y0);
             const a = y0 * (rb + 1);
             b.history = try e.gpa.dupe(u8, f.buf[a -| df.max_dist..a]);
         }
@@ -143,7 +146,7 @@ pub const Encoder = struct {
     /// Join the bands into a zlib stream owned by `gpa`, with a mark for each.
     pub fn finish(e: *const Encoder, marks: ?*df.Marks) ![]u8 {
         var total: usize = 64;
-        for (e.bands) |*b| total += b.w.out.items.len + 1;
+        for (e.bands) |*b| total += b.w.out.items.len + 8;
         var w: BitWriter = .{};
         errdefer w.deinit(e.gpa);
         try w.out.ensureTotalCapacity(e.gpa, total);
@@ -151,6 +154,7 @@ pub const Encoder = struct {
         var adler: u32 = 1;
         for (e.bands) |*b| {
             if (marks) |m| try m.add(e.gpa, w.pos(), b.y0 * (e.fmt.rowBytes() + 1), b.history);
+            if (b.stored and w.n != 0) df.putEmpty(&w);
             w.append(&b.w);
             adler = checksum.adlerJoin(adler, b.adler, (b.y1 - b.y0) * (e.fmt.rowBytes() + 1));
         }
@@ -179,7 +183,7 @@ fn choose(gpa: Allocator, f: *search.Filtered, y0: usize, best: *search.Strategy
     const stride = f.buf.len / h;
     // Score every strategy on a few stretches of rows (or on everything when that is little).
     const parts: usize = if (rows * stride > 9 * part_bytes) 2 else 1;
-    const per = if (parts == 1 and rows * stride <= 9 * part_bytes) rows else @max(part_bytes / stride, 2);
+    const per = if (parts == 1 and rows * stride <= 9 * part_bytes) rows else @min(@max(part_bytes / stride, 2), rows);
     var best_bits = std.math.inf(f64);
     var matches = true;
     for (strategies) |s| {
@@ -225,6 +229,7 @@ fn encodeBand(gpa: Allocator, b: *Band, s: *Scratch, d: []const u8, a: usize, ma
             df.countBytes(d[start..i], &f);
         }
         const block: df.Block = .{ .start = start, .end = i, .tokens = tokens, .freq = f, .code = .best(&f, 0) };
+        b.stored = b.stored or df.isStored(&block);
         try df.writeBlock(gpa, d, &block, last and i == d.len, &b.w);
     }
 }

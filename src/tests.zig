@@ -333,6 +333,31 @@ test "images in a row have nothing to do with each other" {
     }
 }
 
+test "extreme shapes, and noise between smooth parts" {
+    var arena_state: std.heap.ArenaAllocator = .init(gpa);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var random: std.Random.DefaultPrng = .init(5);
+    const r = random.random();
+    // Rows longer than a band of the fastest level, rows of one pixel, and a common shape.
+    for ([_]struct { u32, u32, png.ColorType }{ .{ 131072, 4, .rgb }, .{ 30000, 9, .rgba }, .{ 1, 70000, .rgb }, .{ 500, 900, .rgba } }) |shape| {
+        defer _ = arena_state.reset(.retain_capacity);
+        const fmt: png.Format = .{ .w = shape[0], .h = shape[1], .color = shape[2], .depth = 8 };
+        const im: Image = .{ .fmt = fmt, .data = try arena.alloc(u8, fmt.rowBytes() * fmt.h) };
+        const n = fmt.color.channels();
+        for (im.data, 0..) |*x, i| x.* = @intCast(sample(@intCast(i / n % fmt.w), @intCast(i / n / fmt.w), i % n, false, 8));
+        // Noise cannot be compressed and is stored as it is, next to parts that are compressed.
+        var at: usize = 0;
+        while (at < im.data.len) : (at += 90_000 + r.uintLessThan(usize, 200_000)) r.bytes(im.data[at..][0..@min(im.data.len - at, 70_000 + r.uintLessThan(usize, 150_000))]);
+        const file = try wrap(arena, &im);
+        for (0..3) |level| {
+            const out = try encode.optimize(gpa, file, .{ .level = @intCast(level) });
+            defer gpa.free(out);
+            try expectEqualPixels(&im, &try decode(arena, out));
+        }
+    }
+}
+
 /// Make the chunk checksums agree with the damage.
 fn fixChecksums(file: []u8) void {
     var at: usize = 8;

@@ -1120,8 +1120,16 @@ fn storedBits(n: usize) u64 {
     return @as(u64, n) * 8 + @as(u64, @max((n + 65534) / 65535, 1)) * 42;
 }
 
-fn isStored(b: *const Block) bool {
+/// Whether [`writeBlock`] will put the bytes there as they are.
+pub fn isStored(b: *const Block) bool {
     return storedBits(b.end - b.start) <= b.code.bits;
+}
+
+/// An empty block, which ends on a whole byte. Needs capacity for 5 bytes.
+pub fn putEmpty(w: *BitWriter) void {
+    w.put(0, 3);
+    w.alignByte();
+    w.put(0xffff0000, 32);
 }
 
 /// Append one block to `w`. Without tokens, all its bytes are literals.
