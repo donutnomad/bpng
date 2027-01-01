@@ -1,0 +1,15 @@
+[package]
+name = "bpng"
+version = "0.1.0"
+edition = "2021"
+description = "Make PNG files smaller, without loss or with a loss that is hard to see"
+license = "MIT"
+repository = "https://github.com/donutnomad/bpng"
+homepage = "https://donutnomad.github.io/bpng/"
+readme = "README.md"
+keywords = ["png", "compression", "image", "optimizer", "lossy"]
+categories = ["multimedia::images", "compression"]
+links = "bpng"
+
+[dev-dependencies]
+png = "0.17"

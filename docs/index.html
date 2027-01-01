@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>bpng: a PNG compressor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="bpng is a PNG compressor written in Zig without dependencies: lossless, lossy and limited colors. Compare its results with TinyPNG and FinPNG pixel by pixel, or try it in the browser.">
+<meta property="og:title" content="bpng: a PNG compressor">
+<meta property="og:description" content="Compare its results with TinyPNG and FinPNG pixel by pixel, or try it in the browser. With packages for Rust and Go.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://donutnomad.github.io/bpng/">
+<meta property="og:image" content="https://donutnomad.github.io/bpng/banner.png">
+<meta name="theme-color" content="#ffc928">
+<link rel="canonical" href="https://donutnomad.github.io/bpng/">
+<link rel="alternate" hreflang="en" href="https://donutnomad.github.io/bpng/">
+<link rel="alternate" hreflang="zh" href="https://donutnomad.github.io/bpng/zh/">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<nav aria-label="Main">
+  <a class="logo" href="#"><svg viewBox="0 0 58 58" aria-hidden="true"><use href="logo.svg#m"/></svg>bpng</a>
+  <a href="#closeup">Close-ups</a><a href="#tinypng">TinyPNG</a><a href="#finpng">FinPNG</a><a href="#lossless">Lossless</a><a href="#try">Try it</a><a href="#setup">Install</a><a href="https://github.com/donutnomad/bpng">GitHub</a><a href="zh/" lang="zh" hreflang="zh">中文</a>
+</nav>
+
+<header class="hero">
+  <div class="desk sun">
+    <h1>Smaller PNGs. Judge the difference yourself</h1>
+    <p>bpng is a PNG compressor written in Zig, without dependencies. At 256 colors, its files for 42 test pictures are 6.5% smaller in total than those of TinyPNG.</p>
+    <div class="cta"><a class="btn" href="#try">Compress a picture</a><a class="btn alt" href="https://github.com/donutnomad/bpng">Source code</a></div>
+    <fieldset><legend>Whose result to show on the right half</legend><div id="rows"></div></fieldset>
+  </div>
+  <div class="stage">
+    <div id="demo"></div>
+    <div class="ctl">
+      <div class="seg" id="kind" role="group" aria-label="View"></div>
+      <div class="seg" id="zoom" role="group" aria-label="Zoom"></div>
+      <label>Left half <select id="left"></select></label>
+    </div>
+    <div class="strip" id="thumbs" role="group" aria-label="Choose a photo"></div>
+  </div>
+</header>
+
+<main>
+<section class="band" id="closeup"><div class="in">
+  <div class="top"><div><h2>Five versions, four times as large</h2><p class="lead">The same detail of 96×72 pixels. Every tool runs with its default setting.</p></div><div class="tabs" id="tabs" role="group" aria-label="Choose a detail"></div></div>
+  <div class="five" id="five"></div>
+  <p class="note">All quality numbers on this page come from programs that are not part of bpng: <a href="https://github.com/Pacidus/py-ssimulacra2">py-ssimulacra2</a> for SSIMULACRA2 and <a href="https://scikit-image.org">scikit-image</a> for SSIM, PSNR and color error (CIEDE2000). “Quality” means SSIMULACRA2: 100 is identical, and around 90 the difference is hard to see. Color error is better when lower.</p>
+</div></section>
+
+<section class="band" id="tinypng" style="background:var(--mist);--bg:var(--mist)"><div class="in side">
+  <div>
+    <h2>256 colors, compared with TinyPNG</h2>
+    <p class="lead">TinyPNG reduces a picture to 256 colors. <code>bpng --colors</code> does the same, so the two files can be compared directly.</p>
+    <p class="note">The result depends on the measure. SSIMULACRA2, color error and SSIM of brightness favor bpng. SSIM of the red, green and blue channels and PSNR favor TinyPNG on most pictures. The mean PSNR of bpng is high only because its five lossless pictures count as 99 dB.</p>
+    <p class="note">TinyPNG always removes metadata, so bpng ran with <code>--strip</code>. Without it the total is 6.0% smaller.</p>
+  </div>
+  <div>
+    <div class="nums">
+      <div><div class="big">−6.5<small>%</small></div><p>total size</p></div>
+      <div><div class="big">30<small>/ 42</small></div><p>smaller files</p></div>
+      <div><div class="big">42<small>/ 42</small></div><p>higher SSIMULACRA2</p></div>
+    </div>
+    <div class="key"><span>Upwards: difference in quality</span><span><i style="background:var(--mark)"></i>lossy, 37 pictures</span><span><i class="d" style="background:var(--odd)"></i>bpng lost nothing, 5 pictures</span></div>
+    <div class="plot" id="dots"><svg role="img" aria-label="Scatter plot of 42 pictures: size compared with TinyPNG, and difference in quality. All points are above zero, 30 are on the smaller side."></svg><div class="tip" hidden></div></div>
+    <div class="scroll" style="margin-top:34px"><table>
+      <thead><tr><th>42 pictures</th><th>TinyPNG</th><th>bpng</th><th>Better / worse</th></tr></thead>
+      <tbody>
+        <tr><td>Total size</td><td>13.88 MB</td><td><b>12.98 MB</b></td><td>30 / 12</td></tr>
+        <tr><td>SSIMULACRA2</td><td>84.7</td><td><b>89.0</b></td><td>42 / 0</td></tr>
+        <tr><td>SSIM, brightness</td><td>0.9928</td><td><b>0.9939</b></td><td>32 / 4</td></tr>
+        <tr><td>SSIM, red green blue</td><td><b>0.9880</b></td><td>0.9864</td><td>13 / 28</td></tr>
+        <tr><td>PSNR</td><td>44.6 dB</td><td>50.2 dB</td><td>13 / 29</td></tr>
+        <tr><td>Color error</td><td>0.84</td><td><b>0.74</b></td><td>37 / 1</td></tr>
+      </tbody></table></div>
+    <details><summary>All 42 pictures</summary><div class="scroll"><table id="all"><thead><tr><th>Picture</th><th>Size against TinyPNG</th><th>Quality of bpng</th><th>Difference</th></tr></thead><tbody></tbody></table></div></details>
+  </div>
+</div></section>
+
+<section class="band" id="finpng"><div class="in side">
+  <div>
+    <h2>Five lossy levels, next to those of FinPNG</h2>
+    <p class="lead">Both tools have levels from <code>-l1</code>, the smallest, to <code>-l5</code>, the finest. Farther up and to the left is better.</p>
+    <p class="note">bpng is ahead at levels 1 to 3, except in color error, where wins and losses are about even. At level 4 the two are close, and at level 5 FinPNG is slightly ahead. If quality matters most, <code>bpng --colors</code> is the better choice.</p>
+    <p class="note">bpng uses its own version of SSIMULACRA2 inside to choose how strongly to compress, which helps it in this measure.</p>
+  </div>
+  <div>
+    <div class="plot" id="curve"><svg role="img" aria-label="Total size against mean quality for the five levels of bpng and FinPNG, and for TinyPNG and bpng --colors. The numbers are in the table below."></svg><div class="tip" hidden></div></div>
+    <div class="scroll" style="margin-top:34px"><table>
+      <thead><tr><th>Level</th><th>FinPNG</th><th>bpng</th><th>FinPNG quality</th><th>bpng quality</th></tr></thead>
+      <tbody>
+        <tr><td><code>-l1</code></td><td>7.87 MB</td><td><b>6.58 MB</b></td><td>69.3</td><td><b>72.4</b></td></tr>
+        <tr><td><code>-l2</code></td><td>8.80 MB</td><td><b>7.53 MB</b></td><td>73.8</td><td><b>76.9</b></td></tr>
+        <tr><td><code>-l3</code>, default</td><td>10.09 MB</td><td>10.12 MB</td><td>80.4</td><td><b>82.8</b></td></tr>
+        <tr><td><code>-l4</code></td><td><b>12.93 MB</b></td><td>13.53 MB</td><td>86.7</td><td><b>87.9</b></td></tr>
+        <tr><td><code>-l5</code></td><td><b>15.33 MB</b></td><td>16.40 MB</td><td>89.8</td><td><b>90.1</b></td></tr>
+      </tbody></table></div>
+  </div>
+</div></section>
+
+<section class="band pine" id="lossless"><div class="in">
+  <h2>Lossless: the same size without a four-minute wait</h2>
+  <div class="duel"><div><div class="big">13<small>s</small></div><p>bpng -3, down to 36.51 MB</p></div><div><div class="big">261<small>s</small></div><p>ECT -9, down to 36.58 MB</p></div></div>
+  <div class="side">
+    <div style="position:static"><h3>Total time of five tools</h3><p class="note" style="margin-bottom:16px">42 pictures, 45.0 MB before. The compressed total is below each name. None of the tools checks its result here.</p></div>
+    <div class="bars" id="time"></div>
+    <div style="position:static"><h3>Level by level with FinPNG</h3><p class="note">Here both check the result before writing it. At levels 1 to 3 the sizes differ by only about 0.05%, and bpng does not win every picture: 40 to 50% of them are slightly larger than with FinPNG.</p><p class="note">Measured on a virtual machine with 12 cores of an M4 Pro. oxipng, ECT and zopflipng ran once. bpng also has a slower level 4: 36.44 MB in 216 seconds.</p></div>
+    <div class="scroll"><table>
+      <thead><tr><th>Level</th><th>FinPNG</th><th>bpng</th><th>FinPNG time</th><th>bpng time</th></tr></thead>
+      <tbody>
+        <tr><td>0, fastest</td><td>41.46 MB</td><td><b>40.66 MB</b></td><td>1.71 s</td><td><b>0.43 s</b></td></tr>
+        <tr><td>1</td><td>37.36 MB</td><td><b>37.34 MB</b></td><td>2.75 s</td><td><b>1.86 s</b></td></tr>
+        <tr><td>2, default</td><td>36.89 MB</td><td><b>36.87 MB</b></td><td>4.51 s</td><td><b>3.45 s</b></td></tr>
+        <tr><td>3</td><td>36.52 MB</td><td><b>36.51 MB</b></td><td>18.63 s</td><td><b>14.51 s</b></td></tr>
+      </tbody></table></div>
+  </div>
+</div></section>
+
+<section class="band" id="limits"><div class="in">
+  <h2>Where it is not better</h2>
+  <div class="cost">
+    <div><b>2 to 5 times slower</b><p>The lossy levels try many settings for each picture. <code>-l3</code> needs 56 seconds for the 42 pictures, FinPNG needs 12.</p></div>
+    <div><b>12 not smaller</b><p>With <code>--colors</code>, 12 of the 42 files are not smaller than those of TinyPNG, and one is 31% larger. Five of the 12 lost nothing at all.</p></div>
+    <div><b>Other measures</b><p>By PSNR and by SSIM of the color channels, TinyPNG is closer to the original on about two thirds of the pictures.</p></div>
+    <div><b>No blind test</b><p>The conclusions rest on measurements and on looking at details. Nobody was asked to judge the pictures. That is why the comparison comes first on this page.</p></div>
+  </div>
+</div></section>
+
+<section class="band sun" id="try"><div class="in try">
+  <form id="form">
+    <h2>Try it in the browser</h2>
+    <p class="lead">Your picture is not uploaded. The page compresses it itself, with WebAssembly.</p>
+    <fieldset><legend>How</legend>
+      <label class="opt"><input type="radio" name="mode" id="m2" value="2" checked>256 colors<small>closest to what TinyPNG does, about a second</small></label>
+      <label class="opt"><input type="radio" name="mode" id="m1" value="1">Lossy, five levels<small>from smallest to finest, takes about 10 seconds</small></label>
+      <label class="opt"><input type="radio" name="mode" id="m0" value="0">Lossless<small>every pixel stays the same</small></label>
+    </fieldset>
+    <div id="q" hidden><div class="seg levels" id="levels" role="group" aria-label="Lossy level"></div><p id="about"></p></div>
+    <button type="button" class="btn alt" id="again" hidden>Another picture</button>
+    <p class="note">The browser version uses one thread, so it is slower than the command line and needs more memory. It suits pictures of up to 10 megapixels. Lossy results can differ slightly from those of the command line.</p>
+  </form>
+  <div>
+    <label class="drop" id="drop"><input class="hide" type="file" id="file" accept="image/png,.png"><strong>Drop a PNG here<br>or click to choose one</strong><span>Or look at a sample photo first</span><button type="button" class="btn" id="sample">Use the sample photo</button></label>
+    <div id="mine" hidden></div>
+    <div class="res" id="res" hidden></div>
+    <p class="msg" id="msg" role="status"></p>
+  </div>
+</div></section>
+
+<section class="half" id="modes">
+  <figure><img src="img/lathe/colors.png" alt="A woman with a patterned headscarf working at a lathe" loading="lazy"><figcaption>This photo is a result of <code>bpng --colors</code>: 1.22 MB became 370 KB</figcaption></figure>
+  <div>
+    <h2>Three ways to compress</h2>
+    <div class="mode"><h3>Lossless</h3><p>The pixels stay the same and are only stored more tightly. Files are replaced in place, and left alone if they cannot get smaller.</p><pre>bpng *.png</pre></div>
+    <div class="mode"><h3>Limited colors</h3><p>At most 256 colors, as close to the original as possible. A replacement for TinyPNG.</p><pre>bpng --colors --dir out *.png</pre></div>
+    <div class="mode"><h3>Five lossy levels</h3><p>From <code>-l1</code>, smallest, to <code>-l5</code>, finest. The default <code>-l3</code> is hard to notice in normal use.</p><pre>bpng -l3 --dir out *.png</pre></div>
+  </div>
+</section>
+
+<section class="band"><div class="in keep">
+  <div><h3>Checked before writing</h3><p>Every result is decoded again and compared pixel by pixel. If anything differs, no file is written.</p></div>
+  <div><h3>Originals are safe</h3><p>Lossy modes refuse to overwrite the original unless you add <code>--in-place</code>.</p></div>
+  <div><h3>Reliable transparency</h3><p>After lossy compression, fully transparent pixels are still fully transparent, and opaque pixels are still opaque.</p></div>
+  <div><h3>Animations</h3><p>The frames of an APNG are cropped again and compressed, always without loss.</p></div>
+  <div><h3>Repeatable</h3><p>The same program with the same options makes the same file, whatever the number of threads.</p></div>
+  <div><h3>Free to use</h3><p>MIT license. No account, no upload, no limit on the number of pictures.</p></div>
+</div></section>
+
+<section class="band pine" id="setup"><div class="in side">
+  <div><h2>Command line, Rust and Go</h2><p class="lead">The command line tool is built from source and needs only Zig 0.17.1. It takes about a minute.</p><p class="note">The Rust and Go packages come with prebuilt libraries for macOS, Linux and Windows, so they do not need Zig. The Go package uses cgo and needs a C compiler. For other languages there is a <a href="https://github.com/donutnomad/bpng/tree/main/lib">C interface</a>.</p></div>
+  <div class="code"><div class="seg" id="use" role="group" aria-label="Choose a language"></div><button type="button" id="copy">Copy</button><pre><span class="c"># build zig-out/bin/bpng</span>
+git clone https://github.com/donutnomad/bpng
+cd bpng && zig build
+
+<span class="c"># lossless, in place</span>
+zig-out/bin/bpng image.png
+
+<span class="c"># at most 256 colors, results go to out</span>
+zig-out/bin/bpng --colors --dir out *.png
+
+<span class="c"># lossy, default level</span>
+zig-out/bin/bpng -l3 a.png --out b.png</pre><pre hidden><span class="c"># Cargo.toml</span>
+[dependencies]
+bpng = { git = "https://github.com/donutnomad/bpng" }
+
+<span class="c">// main.rs</span>
+use bpng::{optimize, Options};
+
+let png = std::fs::read("photo.png")?;
+let same = optimize(&png, &Options::lossless())?;
+let small = optimize(&png, &Options::lossy(3))?;
+let few = optimize(&png, &Options::colors(256))?;</pre><pre hidden><span class="c">// go get github.com/donutnomad/bpng/lib/go</span>
+import bpng "github.com/donutnomad/bpng/lib/go"
+
+png, err := os.ReadFile("photo.png")
+same, err := bpng.Optimize(png)
+small, err := bpng.Optimize(png, bpng.Lossy(3))
+few, err := bpng.Optimize(png, bpng.Colors(256))</pre></div>
+</div></section>
+</main>
+
+<footer><div class="in">
+  <div><h3>Photos, all in the public domain</h3><ul>
+    <li><a href="https://commons.wikimedia.org/wiki/File:Cub_Lake_at_dawn_in_Rocky_Mountain_National_Park._NPS-Debra_Miller_(18680833532).jpg">Cub Lake, Rocky Mountain National Park</a>, NPS/Debra Miller, 2007</li>
+    <li><a href="https://commons.wikimedia.org/wiki/File:Morning_Light_on_Grand_Teton_(40323150280).jpg">Morning light on Grand Teton</a>, NPS/Adams, 2017</li>
+    <li><a href="https://commons.wikimedia.org/wiki/File:Sunset_over_an_interdunal_area_(fc947575-155d-451f-67bd-cd7fbd10c9ce).JPG">Sunset at White Sands</a>, NPS, 2009</li>
+    <li><a href="https://commons.wikimedia.org/wiki/File:Operating_a_hand_drill_at_Vultee-Nashville,_woman_is_working_on_a_%22Vengeance%22_dive_bomber,_Tennessee_LCCN2017878542.jpg">Woman with a hand drill</a>, Alfred T. Palmer, 1943, Library of Congress</li>
+    <li><a href="https://commons.wikimedia.org/wiki/File:Woman_worker_in_the_Douglas_Aircraft_Company_plant1942.jpg">Worker at the Douglas Aircraft Company</a>, Alfred T. Palmer, 1942, Library of Congress</li>
+    <li><a href="https://commons.wikimedia.org/wiki/File:Woman_machinist,_Douglas_Aircraft_Company,_Long_Beach,_Calif._LCCN2017878923.jpg">Woman machinist</a>, Alfred T. Palmer, 1942, Library of Congress</li>
+  </ul><p>The photos were cropped and scaled. The photographers and archives did not take part in this project and do not endorse it. The fonts Archivo and JetBrains Mono are under the <a href="fonts/OFL-archivo.txt">OFL 1.1</a>.</p></div>
+  <div><h3>About the numbers</h3><p>The 42 test pictures are a sample of the QOI benchmark set: icons, photos, screenshots, textures and transparent images. Pictures with transparency are judged on a white and on a dark page, and the worse result counts. <a href="https://github.com/donutnomad/bpng/tree/main/bench">How to repeat the measurements</a>.</p><p>TinyPNG, FinPNG, oxipng, ECT and zopflipng belong to their authors. bpng is not connected with them. The TinyPNG results were made with its official interface in December 2026 and January 2027.</p></div>
+</div></footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

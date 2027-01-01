@@ -1,0 +1,8 @@
+zig-out/
+.zig-cache/
+zig-pkg/
+.DS_Store
+tiny.env
+target/
+lib/rust/Cargo.lock
+__pycache__/
