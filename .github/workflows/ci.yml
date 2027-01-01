@@ -9,16 +9,23 @@ env:
   ZIG: 0.17.1
 
 jobs:
-  core:
+  test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Install Zig
+      - uses: actions/checkout@v7
+      - &zig
+        name: Install Zig
         run: |
           curl -sSfL "https://ziglang.org/download/$ZIG/zig-x86_64-linux-$ZIG.tar.xz" | tar xJ -C "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/zig-x86_64-linux-$ZIG" >> "$GITHUB_PATH"
       - run: zig build test
-      - run: zig build && zig-out/bin/bpng --version
+
+  source:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - *zig
+      - run: zig build && zig-out/bin/bpng --version && zig-out/bin/bpng -l3 docs/img/drill/original.png --out small.png
       # A target without a prebuilt library goes through Zig in the build script of the crate.
       - name: Rust with a library built from source
         run: |
@@ -32,8 +39,8 @@ jobs:
         os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-15-intel, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
         with:
           go-version: stable
           cache: false
@@ -47,7 +54,7 @@ jobs:
     container: alpine:3
     steps:
       - run: apk add --no-cache go gcc musl-dev cargo
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: go test ./...
         working-directory: lib/go
       - run: cargo test

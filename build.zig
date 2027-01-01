@@ -1,12 +1,13 @@
 const std = @import("std");
 
-const Platform = struct { query: std.Target.Query, go: []const u8, rust: []const u8 };
+const Platform = struct { query: std.Target.Query, go: ?[]const u8 = null, rust: []const u8 };
 const platforms = [_]Platform{
     .{ .query = .{ .cpu_arch = .aarch64, .os_tag = .macos }, .go = "go/libbpng_darwin_arm64.a", .rust = "rust/prebuilt/libbpng_macos_aarch64.a" },
     .{ .query = .{ .cpu_arch = .x86_64, .os_tag = .macos, .cpu_model = v2 }, .go = "go/libbpng_darwin_amd64.a", .rust = "rust/prebuilt/libbpng_macos_x86_64.a" },
     .{ .query = .{ .cpu_arch = .aarch64, .os_tag = .linux, .abi = .gnu, .glibc_version = glibc }, .go = "go/libbpng_linux_arm64.a", .rust = "rust/prebuilt/libbpng_linux_aarch64.a" },
     .{ .query = .{ .cpu_arch = .x86_64, .os_tag = .linux, .abi = .gnu, .glibc_version = glibc, .cpu_model = v2 }, .go = "go/libbpng_linux_amd64.a", .rust = "rust/prebuilt/libbpng_linux_x86_64.a" },
     .{ .query = .{ .cpu_arch = .x86_64, .os_tag = .windows, .abi = .gnu, .cpu_model = v2 }, .go = "go/libbpng_windows_amd64.a", .rust = "rust/prebuilt/libbpng_windows_x86_64.a" },
+    .{ .query = .{ .cpu_arch = .x86_64, .os_tag = .windows, .abi = .msvc, .cpu_model = v2 }, .rust = "rust/prebuilt/libbpng_windows_x86_64_msvc.a" },
 };
 /// Processors since about 2009.
 const v2: std.Target.Query.CpuModel = .{ .explicit = &std.Target.x86.cpu.x86_64_v2 };
@@ -26,7 +27,8 @@ fn clib(b: *std.Build, target: std.Build.ResolvedTarget, optimize: std.builtin.O
             .link_libc = target.result.os.tag != .windows,
         }),
     });
-    lib.bundle_compiler_rt = true;
+    // The linker of Visual Studio rejects Zig's compiler_rt, and its own runtime has all that is needed.
+    lib.bundle_compiler_rt = target.result.abi != .msvc;
     return lib;
 }
 
@@ -74,11 +76,12 @@ pub fn build(b: *std.Build) void {
             const pack = b.addSystemCommand(&.{ b.graph.zig_exe, "ar", "rcsD" });
             bin = pack.addOutputFileArg("libbpng.a");
             for ([_][]const u8{ "bpng_zcu", "compiler_rt" }) |part| {
+                if (p.query.abi == .msvc and part[0] == 'c') continue;
                 pack.addFileArg(parts.path(b, b.fmt("{s}{s}", .{ part, if (p.query.os_tag == .windows) ".obj" else ".o" })));
             }
         }
-        for ([_][]const u8{ p.go, p.rust }) |name| {
-            sdk.dependOn(&b.addInstallFileWithDir(bin, .{ .custom = "../lib" }, name).step);
+        for ([_]?[]const u8{ p.go, p.rust }) |name| {
+            if (name) |n| sdk.dependOn(&b.addInstallFileWithDir(bin, .{ .custom = "../lib" }, n).step);
         }
     }
     sdk.dependOn(&b.addInstallFileWithDir(b.path("lib/c/bpng.h"), .{ .custom = "../lib" }, "go/bpng.h").step);
