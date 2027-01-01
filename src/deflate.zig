@@ -125,6 +125,21 @@ pub const Prices = struct {
 // ------------------------------------------------------------------------------------------------
 // Match finding
 
+/// Record the nearer that fits of the last two places with the same three-byte hash, if any, and return its length.
+/// Without branches, because the answer is hard to predict.
+inline fn triple(near: [2]i32, cur: i32, s: [*]const u8, w: u32, out: *std.ArrayList(u32)) usize {
+    const cutoff = cur - (max_dist + 1);
+    // A place out of range turns into `s` itself, which is always there to read.
+    const d0: u32 = @intCast(if (near[0] > cutoff) cur - near[0] else 0);
+    const d1: u32 = @intCast(if (near[1] > cutoff) cur - near[1] else 0);
+    const fit0 = @intFromBool(d0 != 0) & @intFromBool((rd32(s - d0) ^ w) << 8 == 0) != 0;
+    const fit1 = @intFromBool(d1 != 0) & @intFromBool((rd32(s - d1) ^ w) << 8 == 0) != 0;
+    const fit: usize = @intFromBool(fit0) | @intFromBool(fit1);
+    out.items.ptr[out.items.len] = 3 << 16 | ((if (fit0) d0 else d1) -% 1);
+    out.items.len += fit;
+    return 3 * fit;
+}
+
 const wmask = 32767;
 /// Longest distance the finders use.
 pub const max_dist = 32767;
@@ -199,7 +214,7 @@ const Bt = struct {
     }
 
     /// Insert `pos`; when `rec`, append its Pareto-optimal matches. Returns the longest length recorded.
-    inline fn step(bt: *Bt, d: []const u8, pos: usize, nice_in: usize, depth_in: u32, comptime mode: Mode, out: *std.ArrayList(u32), run: *u32) usize {
+    inline fn step(bt: *Bt, d: []const u8, pos: usize, nice_in: usize, depth_in: u32, short: u32, comptime mode: Mode, out: *std.ArrayList(u32), run: *u32) usize {
         const rec = mode != .insert;
         const hint = run.*;
         run.* = 0;
@@ -214,33 +229,27 @@ const Bt = struct {
         const cutoff = cur - (max_dist + 1); // nodes above this are in range
         var best: usize = 0;
 
-        var slot: [30]u32 = undefined; // per distance symbol: len << 16 | distance - 1
-        if (mode == .slots) slot = @splat(0);
+        var slot: [32]u32 = undefined; // per distance symbol: len << 16 | distance - 1
+        var held: u32 = 0; // a bit for each
         const e3 = &bt.h3[((w << 8) *% 0x1E35A7BD) >> (32 - h3_bits)];
         if (mode == .slots) {
             bt.prev3[at] = e3[0];
             var c: i32 = e3[0];
-            var left: u32 = 48;
+            var left = short;
             while (c > cutoff and left > 0) : (left -= 1) {
                 const d1: u32 = @intCast(cur - c - 1);
                 if ((rd32(s - d1 - 1) ^ w) << 8 == 0) {
                     best = 3;
-                    const q = &slot[tb.distSym(d1)];
-                    if (q.* == 0) q.* = 3 << 16 | d1;
+                    const sym: u5 = @intCast(tb.distSym(d1));
+                    slot[sym] = if (held >> sym & 1 == 0) 3 << 16 | d1 else slot[sym];
+                    held |= @as(u32, 1) << sym;
                 }
                 const nx: i32 = bt.prev3[@intCast(c & wmask)];
                 if (nx >= c) break;
                 c = nx;
             }
         }
-        if (mode == .pareto) for (e3.*) |c| if (c > cutoff) {
-            const d1: u32 = @intCast(cur - c - 1);
-            if ((rd32(s - d1 - 1) ^ w) << 8 == 0) {
-                best = 3;
-                out.appendAssumeCapacity(3 << 16 | d1);
-                break;
-            }
-        };
+        if (mode == .pareto) best = triple(.{ e3[0], e3[1] }, cur, s, w, out);
         if (mode == .insert) bt.prev3[at] = e3[0];
         e3[1] = e3[0];
         e3[0] = @intCast(cur);
@@ -255,11 +264,59 @@ const Bt = struct {
         var bg: usize = 0;
         var len: usize = 0;
         var depth = depth_in;
+        if (mode != .slots and max == 258 and d.len - pos >= 258 + 8) {
+            // The same walk as below without unpredictable branches: which way it goes is a coin toss.
+            var top = @max(best, 3); // recorded matches must be longer
+            const list = out.items.ptr;
+            var n = out.items.len;
+            while (node > cutoff and depth > 0) {
+                depth -= 1;
+                const dist: u32 = @intCast(cur - node);
+                const p = s - dist;
+                const kids = ch + 2 * @as(usize, @intCast(node & wmask));
+                const less_kid = kids[0];
+                const more_kid = kids[1];
+                const x = std.mem.readInt(u64, p[len..][0..8], .big);
+                const y = std.mem.readInt(u64, s[len..][0..8], .big);
+                var less = x < y;
+                if (x != y) {
+                    len += @clz(x ^ y) >> 3;
+                } else {
+                    // In long repeats the previous position already established 257 of these bytes.
+                    len = if (dist == hint and p[257] == s[257]) 258 else extend(p, s, len + 8, 258);
+                    less = p[len] < s[len];
+                }
+                // Comparing eight bytes at a time may go past the longest match, which ends the walk.
+                if (rec) {
+                    list[n] = @as(u32, @intCast(@min(len, 258))) << 16 | (dist - 1);
+                    n += @intFromBool(len > top);
+                    top = @max(top, len);
+                }
+                if (len >= nice) {
+                    if (len >= 258) run.* = dist;
+                    lt.* = less_kid;
+                    gt.* = more_kid;
+                    out.items.len = n;
+                    return if (rec) @min(top, 258) else 0;
+                }
+                (if (less) lt else gt).* = @intCast(node);
+                lt = if (less) &kids[1] else lt;
+                gt = if (less) gt else &kids[0];
+                node = if (less) more_kid else less_kid;
+                bl = if (less) len else bl;
+                bg = if (less) bg else len;
+                len = @min(bl, bg);
+            }
+            lt.* = far;
+            gt.* = far;
+            out.items.len = n;
+            return if (top > 3) top else best;
+        }
         while (true) {
             if (node <= cutoff or depth == 0) {
                 lt.* = far;
                 gt.* = far;
-                if (mode == .slots) flush(&slot, out);
+                if (mode == .slots) flush(&slot, held, out);
                 return best;
             }
             depth -= 1;
@@ -270,8 +327,10 @@ const Bt = struct {
                 // In long repeats the previous position already established 257 of these bytes.
                 len = if (dist == hint and max == 258 and p[257] == s[257]) 258 else extend(p, s, len + 1, max);
                 if (mode == .slots) {
-                    const q = &slot[tb.distSym(dist - 1)];
-                    if (len >= 3 and len > q.* >> 16) q.* = @as(u32, @intCast(len)) << 16 | (dist - 1);
+                    const sym: u5 = @intCast(tb.distSym(dist - 1));
+                    const old = if (held >> sym & 1 == 0) 2 << 16 else slot[sym];
+                    slot[sym] = if (len > old >> 16) @as(u32, @intCast(len)) << 16 | (dist - 1) else old;
+                    held |= @as(u32, @intFromBool(len > old >> 16)) << sym;
                     best = @max(best, len);
                 } else if (rec and len > best and len >= 4) {
                     best = len;
@@ -281,7 +340,7 @@ const Bt = struct {
                     if (len == 258) run.* = dist;
                     lt.* = kids[0];
                     gt.* = kids[1];
-                    if (mode == .slots) flush(&slot, out);
+                    if (mode == .slots) flush(&slot, held, out);
                     return best;
                 }
             }
@@ -320,7 +379,7 @@ const Hc = struct {
         inline for (.{ std.mem.bytesAsSlice(i16, std.mem.sliceAsBytes(&hc.h3)), &hc.h4, &hc.h8, &hc.prev4, &hc.prev8 }) |t| @memset(t, Bt.far);
     }
 
-    inline fn step(hc: *Hc, d: []const u8, pos: usize, nice_in: usize, depth_in: u32, comptime mode: Mode, out: *std.ArrayList(u32), run: *u32) usize {
+    inline fn step(hc: *Hc, d: []const u8, pos: usize, nice_in: usize, depth_in: u32, _: u32, comptime mode: Mode, out: *std.ArrayList(u32), run: *u32) usize {
         const hint = run.*;
         run.* = 0;
         const max = @min(d.len - pos, 258);
@@ -337,10 +396,10 @@ const Hc = struct {
         const e3 = &hc.h3[((w << 8) *% 0x1E35A7BD) >> (32 - h3_bits)];
         const e4 = &hc.h4[(w *% 0x9E3779B1) >> (32 - h4_bits)];
         const e8 = &hc.h8[@intCast((w8 *% 0x9E3779B97F4A7C15) >> (64 - h8_bits))];
-        const near = e3.*;
+        const near: [2]i32 = .{ e3[0], e3[1] };
         var c: i32 = e4.*;
         var c8: i32 = e8.*;
-        e3.* = .{ @intCast(cur), near[0] };
+        e3.* = .{ @intCast(cur), @intCast(near[0]) };
         e4.* = @intCast(cur);
         e8.* = @intCast(cur);
         hc.prev4[at] = @intCast(c);
@@ -355,15 +414,7 @@ const Hc = struct {
             out.appendAssumeCapacity(258 << 16 | (hint - 1));
             return 258;
         }
-        var best: usize = 0;
-        for (near) |x| if (x > cutoff) {
-            const d1: u32 = @intCast(cur - x - 1);
-            if ((rd32(s - d1 - 1) ^ w) << 8 == 0) {
-                best = 3;
-                out.appendAssumeCapacity(3 << 16 | d1);
-                break;
-            }
-        };
+        var best = triple(near, cur, s, w, out);
         var top: usize = 3; // longest so far, but at least what the hash promises
         var tail = w;
         var depth = depth_in;
@@ -386,7 +437,8 @@ const Hc = struct {
             }
             c = hc.prev4[@intCast(c & wmask)];
         }
-        // What the first chain left out: everything before `c`.
+        // What the first chain left out: everything before `c`. Followed to its end, it left nothing out.
+        if (c <= cutoff) return best;
         depth = depth_in / 2;
         while (c8 > cutoff and depth > 0) : (depth -= 1) {
             const dist: u32 = @intCast(cur - c8);
@@ -416,15 +468,19 @@ fn slideTable(t: []i16) void {
     while (i < t.len) : (i += 16) t[i..][0..16].* = @as(V, t[i..][0..16].*) -| @as(V, @splat(32767)) -| @as(V, @splat(1));
 }
 
-inline fn flush(slot: *const [30]u32, out: *std.ArrayList(u32)) void {
+inline fn flush(slot: *const [32]u32, held: u32, out: *std.ArrayList(u32)) void {
     // Ascending by length; slots already ascend by distance, so equal lengths keep the nearest first.
-    const n0 = out.items.len;
-    for (slot) |x| if (x != 0) {
-        out.appendAssumeCapacity(x);
-        var i = out.items.len - 1;
-        while (i > n0 and out.items[i - 1] >> 16 > x >> 16) : (i -= 1) out.items[i] = out.items[i - 1];
-        out.items[i] = x;
-    };
+    const to = out.items.ptr + out.items.len;
+    var n: usize = 0;
+    var left = held;
+    while (left != 0) : (left &= left - 1) {
+        const x = slot[@ctz(left)];
+        var i = n;
+        while (i > 0 and to[i - 1] >> 16 > x >> 16) : (i -= 1) to[i] = to[i - 1];
+        to[i] = x;
+        n += 1;
+    }
+    out.items.len += n;
 }
 
 /// Symbol statistics for the input up to `end` (from the previous region's end).
@@ -432,7 +488,7 @@ pub const Region = struct { end: usize, freq: Freq };
 
 /// Drop the candidates from `n0` on that cannot pay off under `p`, even if prices shift by `slack`:
 /// short matches dearer than their literals, and matches that a longer one beats on distance too.
-inline fn thin(out: *std.ArrayList(u32), n0: usize, s: [*]const u8, p: *const Prices, slack: u32, comptime mode: Mode) void {
+fn thin(out: *std.ArrayList(u32), n0: usize, s: [*]const u8, p: *const Prices, slack: u32) void {
     var keep = n0;
     var lits: u32 = 0;
     var n: usize = 0;
@@ -446,7 +502,7 @@ inline fn thin(out: *std.ArrayList(u32), n0: usize, s: [*]const u8, p: *const Pr
         keep += 1;
     }
     out.items.len = keep;
-    if (mode == .slots and keep - n0 > 2) {
+    if (keep - n0 > 2) {
         var i = keep;
         var low: u32 = std.math.maxInt(u32);
         var top = keep; // kept candidates move to the end, then back
@@ -465,8 +521,8 @@ inline fn thin(out: *std.ArrayList(u32), n0: usize, s: [*]const u8, p: *const Pr
     }
 }
 
-/// Find matches for `d[a..b]`, using the preceding 32 KiB as history. Statistics in `hint` (from an
-/// optimal parse, or none) weed out useless ones.
+/// Find matches for `d[a..b]`, using the preceding 32 KiB as history. With `slots`, statistics in
+/// `hint` (from an optimal parse, or none) weed out useless ones.
 pub fn findMatches(gpa: Allocator, d: []const u8, a: usize, b: usize, o: Options, hint: []const Region) !Matches {
     if (o.chain) return find(Hc, gpa, d, a, b, o, hint, .pareto);
     return if (o.slots) find(Bt, gpa, d, a, b, o, hint, .slots) else find(Bt, gpa, d, a, b, o, hint, .pareto);
@@ -488,15 +544,15 @@ fn find(comptime Finder: type, gpa: Allocator, d: []const u8, a: usize, b: usize
     try r.idx.ensureTotalCapacityPrecise(gpa, b - a + 1);
     try r.m.ensureTotalCapacity(gpa, (b - a) * 2 + 1024);
     var run: u32 = 0; // distance of a 258-byte match at the previous position
-    for (0..a - base) |p| _ = bt.step(w, p, nice, depth, .insert, &r.m, &run);
+    for (0..a - base) |p| _ = bt.step(w, p, nice, depth, 0, .insert, &r.m, &run);
     var p = a - base;
     const end = b - base;
     while (p < end) {
         r.idx.appendAssumeCapacity(@intCast(r.m.items.len));
         try r.m.ensureUnusedCapacity(gpa, 260);
         const n0 = r.m.items.len;
-        const best = bt.step(w, p, nice, depth, mode, &r.m, &run);
-        if (r.m.items.len > n0) {
+        const best = bt.step(w, p, nice, depth, o.short, mode, &r.m, &run);
+        if (mode == .slots and r.m.items.len > n0) {
             if (base + p >= valid_to) {
                 if (hint.len == 0) {
                     valid_to = @min(base + p + (32 << 10), d.len);
@@ -507,7 +563,7 @@ fn find(comptime Finder: type, gpa: Allocator, d: []const u8, a: usize, b: usize
                     valid_to = if (hi + 1 < hint.len) hint[hi].end else std.math.maxInt(usize);
                 }
             }
-            thin(&r.m, n0, w.ptr + p, &prices, o.slack, mode);
+            thin(&r.m, n0, w.ptr + p, &prices, o.slack);
         }
         p += 1;
         if (best >= nice and mode == .pareto) {
@@ -516,7 +572,7 @@ fn find(comptime Finder: type, gpa: Allocator, d: []const u8, a: usize, b: usize
             const stop = @min(p + best - 1, end);
             while (p < stop) : (p += 1) {
                 r.idx.appendAssumeCapacity(@intCast(r.m.items.len));
-                _ = bt.step(w, p, nice, depth, .insert, &r.m, &run);
+                _ = bt.step(w, p, nice, depth, 0, .insert, &r.m, &run);
             }
         }
     }
@@ -1241,6 +1297,8 @@ pub const Options = struct {
     depth: u32 = 100,
     /// Offer the parser the longest match of every distance symbol, not just the nearest per length.
     slots: bool = false,
+    /// With `slots`: how many three-byte matches to look at.
+    short: u32 = 8,
     /// Search hash chains instead of trees; not together with `slots`.
     chain: bool = false,
     /// Parse/price iterations per block and round.
@@ -1249,7 +1307,7 @@ pub const Options = struct {
     rounds: u32 = 2,
     /// Parses of each window before the first split, when statistics are at hand.
     first: u32 = 2,
-    /// How far prices may drift (1/64 bit) before a match dropped early could have mattered.
+    /// With `slots`: how far prices may drift (1/64 bit) before a match dropped early could have mattered.
     slack: u32 = 4 * one,
 };
 
@@ -1502,5 +1560,54 @@ test "round trips" {
         _ = try roundTrip(d, .{ .slots = true });
         for (d, 0..) |*x, i| x.* = if (i < n / 2) r.int(u8) else 'x'; // stored next to compressed
         _ = try roundTrip(d, .{});
+    }
+}
+
+test "matches are real, and the longest when searching deep" {
+    const gpa = std.testing.allocator;
+    var prng: std.Random.DefaultPrng = .init(11);
+    const r = prng.random();
+    const d = try gpa.alloc(u8, 4000);
+    defer gpa.free(d);
+    for (0..6) |kind| {
+        r.bytes(d);
+        if (kind < 2) {
+            for (d) |*x| x.* &= if (kind == 0) 1 else 7;
+        } else {
+            // Copies from before, their lengths mostly around the limit, and many of the same place.
+            var i: usize = 300;
+            while (i < d.len) {
+                const len = @min(if (kind < 5) r.intRangeAtMost(usize, 246, 270) else r.intRangeAtMost(usize, 3, 40), d.len - i);
+                const from = r.uintLessThan(usize, if (kind < 4) 2 else i);
+                for (0..len) |k| d[i + k] = d[from + k];
+                i += len + r.uintLessThan(usize, 3);
+            }
+        }
+        for ([_]Options{ .{}, .{ .depth = 1 << 20 }, .{ .chain = true }, .{ .slots = true }, .{ .slots = true, .depth = 1 << 20, .slack = 1 << 20 } }, 0..) |o, nth| {
+            var m = try findMatches(gpa, d, 0, d.len, o, &.{});
+            defer m.deinit(gpa);
+            var skip: usize = 0; // nothing is recorded inside the longest matches
+            for (0..d.len) |i| {
+                const room = @min(d.len - i, 258);
+                var top: usize = 0;
+                for (m.at(i)) |x| {
+                    const len = x >> 16;
+                    const dist = (x & 0xffff) + 1;
+                    try std.testing.expect(len >= 3 and len <= room and dist <= @min(i, max_dist) and len >= top);
+                    try std.testing.expectEqualSlices(u8, d[i - dist ..][0..len], d[i..][0..len]);
+                    top = len;
+                }
+                if (nth % 3 != 1 or room < 5) continue;
+                if (skip > 0) {
+                    skip -= 1;
+                    continue;
+                }
+                var longest: usize = 0;
+                for (0..i) |j| longest = @max(longest, extend(d.ptr + j, d.ptr + i, 0, room));
+                // Of three bytes only the last two places are known, or the last 48.
+                if (longest > 3) try std.testing.expectEqual(longest, top);
+                if (longest >= @min(room, 258) and !o.slots) skip = longest - 1;
+            }
+        }
     }
 }

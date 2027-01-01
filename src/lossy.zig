@@ -834,7 +834,7 @@ const Job = struct {
         const a = shot.arena.allocator();
         shot.score = try j.ref.score(j.gpa, try reduce.toRgba(a, shot.im));
         if (shot.score >= j.target) {
-            var blocks = try df.optimize(j.gpa, stream, .{ .nice = 258, .depth = 12, .iters = 1, .rounds = 1, .first = 1, .slack = 3 * df.one }, &.{});
+            var blocks = try df.optimize(j.gpa, stream, .{ .nice = 258, .depth = 12, .iters = 1, .rounds = 1, .first = 1 }, &.{});
             defer blocks.deinit(j.gpa);
             shot.bits = @floatFromInt(blocks.bits());
         } else shot.bits = try fast.estimate(j.gpa, stream, false, null);

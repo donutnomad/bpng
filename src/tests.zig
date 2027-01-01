@@ -318,6 +318,21 @@ test "large images, which are worked on while they are decoded" {
     }
 }
 
+test "images in a row have nothing to do with each other" {
+    var arena_state: std.heap.ArenaAllocator = .init(gpa);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    // Work starts early for some kinds only. The others must not pick up what those left on the stack.
+    for ([_]png.ColorType{ .rgba, .indexed, .rgb, .gray, .rgba, .gray_alpha, .rgb, .indexed }) |color| {
+        const s = try source(arena, color, 8, 640, 640, false, false);
+        for (0..2) |level| {
+            const out = try encode.optimize(gpa, s.file, .{ .level = @intCast(level) });
+            defer gpa.free(out);
+            try expectEqualPixels(&try decode(arena, s.file), &try decode(arena, out));
+        }
+    }
+}
+
 /// Make the chunk checksums agree with the damage.
 fn fixChecksums(file: []u8) void {
     var at: usize = 8;

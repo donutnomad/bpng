@@ -13,6 +13,9 @@ const b8 = 14;
 inline fn rd64(p: [*]const u8) u64 {
     return std.mem.readInt(u64, p[0..8], .little);
 }
+inline fn rd32(p: [*]const u8) u32 {
+    return std.mem.readInt(u32, p[0..4], .little);
+}
 inline fn hash4(w: u64) usize {
     return (@as(u32, @truncate(w)) *% 0x9E3779B1) >> (32 - b4);
 }
@@ -45,6 +48,11 @@ inline fn best(t: *Tokenizer, d: []const u8, i: usize, rep: usize) Match {
     const c8 = h8.*;
     h4.* = @intCast(i + 1);
     h8.* = @intCast(i + 1);
+    // One question for all three candidates: mostly the answer is no, and then nothing else matters.
+    const w4: u32 = @truncate(w);
+    const any = @intFromBool(rd32(d.ptr + (c4 -| 1)) == w4) | @intFromBool(rd32(d.ptr + (c8 -| 1)) == w4) |
+        (@intFromBool(rep != 0) & @intFromBool(rd32(s - rep) == w4));
+    if (any == 0) return r;
     if (rep != 0 and rep <= i) {
         const x = rd64(s - rep) ^ w;
         if (x << 32 == 0) r = .{ .len = df.extend(s - rep, s, if (x == 0) 8 else @ctz(x) >> 3, max), .dist = rep };

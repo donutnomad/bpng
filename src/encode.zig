@@ -76,7 +76,7 @@ fn level(n: u8, raw: usize) Level {
             .measure = false,
             .keep = 1,
             .rounds = 0,
-            .final = .{ .chain = true, .depth = 16, .iters = 2, .rounds = 1, .first = 1, .slack = 3 * df.one },
+            .final = .{ .chain = true, .depth = 16, .iters = 2, .rounds = 1, .first = 1 },
         },
         2 => .{
             .strategies = some,
@@ -98,7 +98,7 @@ fn level(n: u8, raw: usize) Level {
             .rounds = 8,
             .refine = .{ .depth = 128, .nice = 258, .ahead = 2 },
             .probe = .{ .nice = 128, .depth = 48, .iters = 3, .rounds = 2 },
-            .final = .{ .depth = 2000, .iters = 24, .rounds = 6, .slots = true },
+            .final = .{ .depth = 2000, .iters = 24, .rounds = 6, .slots = true, .short = 48 },
         },
     };
 }
@@ -250,7 +250,8 @@ const Early = struct {
     src: Image = undefined,
     /// What gets compressed: the source, or its RGB part when it seems to be opaque.
     im: Image = undefined,
-    colors: reduce.Proof = undefined,
+    /// Null for images that need the thorough analysis; then nothing starts early.
+    colors: ?reduce.Proof = null,
     work: union(enum) { none, rank: Ranking, turbo: turbo.Encoder } = .none,
     /// Opens once `work` is settled.
     settled: par.Gate = .{},
@@ -299,9 +300,10 @@ const Early = struct {
 
     pub fn rows(e: *Early, n: usize) void {
         if (e.work == .none) {
+            const colors = if (e.colors) |*c| c else return;
             // No sign after half the image: leave it to the thorough analysis.
             if (n > e.src.fmt.h / 2) return e.settled.open();
-            const kind = e.colors.kind(n) orelse return;
+            const kind = colors.kind(n) orelse return;
             e.settle(kind) catch return e.failed.store(true, .monotonic);
             e.settled.open();
         }
