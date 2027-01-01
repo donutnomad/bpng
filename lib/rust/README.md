@@ -32,6 +32,6 @@ let small = optimize(&png, &Options::colors(256).strip(true))?;  // at most 256 
 - Lossy files can differ slightly from those of the command line tool, because the last digit of some
   calculations is rounded differently. Repeated calls give the same file.
 - Prebuilt libraries for macOS and Linux (x86-64, arm64) and Windows (x86-64) are included. For other
-  platforms the build script runs Zig 0.17.1.
+  platforms install Zig 0.17.1 and use the git dependency above. The build script then makes the library.
 
 MIT license. See [THIRD_PARTY.md](THIRD_PARTY.md) for the notice of the quality metric used inside.

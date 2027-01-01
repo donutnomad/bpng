@@ -1,5 +1,5 @@
 //! Links the library: a prebuilt one from `prebuilt/`, or for other platforms one made with Zig from the
-//! sources around this crate.
+//! sources around this crate. Those are in the repository, but not in the package on crates.io.
 use std::{env, path::PathBuf, process::Command};
 
 fn main() {
@@ -14,6 +14,13 @@ fn main() {
     let mut name = format!("bpng_{os}_{arch}{}", if msvc { "_msvc" } else { "" });
     let mut file = format!("lib{name}.a");
     if !dir.join(&file).exists() {
+        let root = here.join("../..");
+        if !root.join("src/capi.zig").exists() {
+            panic!(
+                "bpng: this package has no prebuilt library for {os} on {arch}. Install Zig 0.17.1 and use the \
+                 repository instead, which builds one: bpng = {{ git = \"https://github.com/donutnomad/bpng\" }}"
+            );
+        }
         let out = PathBuf::from(var("OUT_DIR"));
         let abi = match (os.as_str(), var("CARGO_CFG_TARGET_ENV").as_str()) {
             ("linux", "musl") => "-musl",
@@ -26,7 +33,7 @@ fn main() {
             .arg(&out)
             .arg("--cache-dir")
             .arg(out.join("zig-cache"))
-            .current_dir(here.join("../.."))
+            .current_dir(root)
             .status();
         match done {
             Ok(s) if s.success() => {}
