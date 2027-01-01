@@ -20,7 +20,7 @@ bpng checks its result before writing it. FinPNG does so only with `--verify`, s
 | **bpng -2** | 36,836,503 | 2.60 s | 2.66 s |
 | FinPNG -o3 | 36,523,858 | 16.57 s | 17.19 s |
 | **bpng -3** | 36,506,221 | 11.34 s | 11.39 s |
-| **bpng -4** | 36,438,744 | | 187 s |
+| **bpng -4** | 36,449,441 | | 53 s |
 | zopflipng | 37,216,551 | 328.6 s | |
 | oxipng -o max | 36,804,112 | 49.4 s | |
 | ECT -9 --strict | 36,584,103 | 260.6 s | |
@@ -38,34 +38,34 @@ Each tool made one set of files with metadata removed, and programs that are not
 | Tool | Total bytes | Time | SSIMULACRA2 | lowest | SSIM, brightness | SSIM, RGB | PSNR | CIEDE2000 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | TinyPNG | 13,883,380 |  | 84.7 | 71.2 | 0.9928 | 0.9880 | 44.6 dB | 0.84 |
-| **bpng --colors** | 12,978,742 | 10.6 s | 89.0 | 74.8 | 0.9939 | 0.9864 | 50.2 dB | 0.74 |
+| **bpng --colors** | 13,064,976 | 2.8 s | 88.9 | 74.3 | 0.9939 | 0.9863 | 50.1 dB | 0.75 |
 | FinPNG -l1 | 7,873,796 | 11.2 s | 69.3 | 0.7 | 0.9632 | 0.9410 | 35.5 dB | 1.81 |
-| **bpng -l1** | 6,580,361 | 25.0 s | 72.5 | 39.3 | 0.9729 | 0.9580 | 37.3 dB | 1.58 |
+| **bpng -l1** | 6,618,600 | 19.3 s | 73.2 | 43.4 | 0.9729 | 0.9579 | 37.4 dB | 1.57 |
 | FinPNG -l2 | 8,801,053 | 11.4 s | 73.8 | 11.8 | 0.9709 | 0.9534 | 36.7 dB | 1.57 |
-| **bpng -l2** | 7,528,018 | 22.5 s | 76.9 | 52.8 | 0.9794 | 0.9658 | 38.2 dB | 1.42 |
-| FinPNG -l3 | 10,086,403 | 10.8 s | 80.4 | 49.6 | 0.9798 | 0.9635 | 38.6 dB | 1.38 |
-| **bpng -l3** | 10,118,563 | 32.4 s | 82.8 | 68.5 | 0.9862 | 0.9754 | 40.2 dB | 1.16 |
-| FinPNG -l4 | 12,932,579 | 10.7 s | 86.7 | 76.5 | 0.9882 | 0.9733 | 41.1 dB | 1.28 |
-| **bpng -l4** | 13,534,203 | 28.3 s | 87.9 | 75.7 | 0.9910 | 0.9830 | 42.9 dB | 0.92 |
-| FinPNG -l5 | 15,326,152 | 10.7 s | 89.8 | 84.7 | 0.9923 | 0.9808 | 43.1 dB | 1.08 |
-| **bpng -l5** | 16,389,628 | 23.6 s | 90.1 | 81.6 | 0.9932 | 0.9868 | 44.6 dB | 0.83 |
+| **bpng -l2** | 7,584,466 | 16.9 s | 77.1 | 46.5 | 0.9786 | 0.9650 | 38.2 dB | 1.41 |
+| FinPNG -l3 | 10,086,403 | 11.0 s | 80.4 | 49.6 | 0.9798 | 0.9635 | 38.6 dB | 1.38 |
+| **bpng -l3** | 10,096,043 | 26.0 s | 82.8 | 68.5 | 0.9860 | 0.9754 | 40.2 dB | 1.16 |
+| FinPNG -l4 | 12,932,579 | 10.9 s | 86.7 | 76.5 | 0.9882 | 0.9733 | 41.1 dB | 1.28 |
+| **bpng -l4** | 13,464,086 | 22.4 s | 87.9 | 74.6 | 0.9911 | 0.9832 | 43.0 dB | 0.92 |
+| FinPNG -l5 | 15,326,152 | 10.4 s | 89.8 | 84.7 | 0.9923 | 0.9808 | 43.1 dB | 1.08 |
+| **bpng -l5** | 16,417,236 | 20.9 s | 90.1 | 81.6 | 0.9931 | 0.9868 | 44.6 dB | 0.82 |
 
 Number of pictures on which bpng is better / worse:
 
 |  | Size | SSIMULACRA2 | SSIM, brightness | SSIM, RGB | PSNR | CIEDE2000 |
 |---|---:|---:|---:|---:|---:|---:|
-| bpng --colors against TinyPNG | 30 / 12 | 42 / 0 | 32 / 4 | 13 / 28 | 13 / 29 | 37 / 1 |
-| bpng -l1 against FinPNG -l1 | 33 / 9 | 26 / 16 | 32 / 10 | 27 / 15 | 26 / 14 | 17 / 25 |
-| bpng -l2 against FinPNG -l2 | 35 / 7 | 26 / 16 | 32 / 10 | 28 / 13 | 30 / 12 | 17 / 22 |
-| bpng -l3 against FinPNG -l3 | 32 / 10 | 28 / 14 | 31 / 11 | 27 / 15 | 28 / 11 | 20 / 21 |
-| bpng -l4 against FinPNG -l4 | 26 / 16 | 28 / 14 | 27 / 14 | 24 / 17 | 30 / 12 | 20 / 22 |
+| bpng --colors against TinyPNG | 32 / 10 | 42 / 0 | 33 / 4 | 12 / 28 | 12 / 29 | 35 / 1 |
+| bpng -l1 against FinPNG -l1 | 33 / 9 | 29 / 13 | 31 / 11 | 27 / 15 | 27 / 15 | 17 / 25 |
+| bpng -l2 against FinPNG -l2 | 37 / 5 | 30 / 12 | 32 / 10 | 26 / 14 | 29 / 13 | 17 / 25 |
+| bpng -l3 against FinPNG -l3 | 32 / 10 | 29 / 13 | 33 / 9 | 29 / 13 | 28 / 12 | 19 / 21 |
+| bpng -l4 against FinPNG -l4 | 27 / 15 | 28 / 14 | 26 / 13 | 23 / 17 | 31 / 10 | 19 / 21 |
 | bpng -l5 against FinPNG -l5 | 24 / 18 | 25 / 16 | 24 / 17 | 25 / 17 | 28 / 13 | 19 / 20 |
 
 - **Transparency:** py-ssimulacra2 drops the transparency of a picture and would judge colors that nobody can see. So these pictures are first put on a white page and on a dark one, and the worse result counts. This applies to 15 of the 42 pictures, for all tools.
 - **Two kinds of SSIM:** one is computed from brightness, the other is the mean of the red, green and blue channels. They disagree about TinyPNG, so both are listed.
 - **Metric used inside:** bpng uses its own version of SSIMULACRA2 to choose how strongly to compress. This helps it in that column.
-- **Metadata:** TinyPNG always removes it, so the other tools ran with `--strip`. Without it `bpng --colors` makes 13.05 MB, which is 6.0% smaller than TinyPNG.
-- **The 12 larger files:** compared with TinyPNG, `--colors` makes 12 files that are not smaller. Five of them lost nothing at all and are 5% to 31% larger.
+- **Metadata:** TinyPNG always removes it, so the other tools ran with `--strip`. Without it `bpng --colors` makes 13.13 MB, which is 5.4% smaller than TinyPNG.
+- **The 10 larger files:** compared with TinyPNG, `--colors` makes 10 files that are not smaller. Five of them lost nothing at all and are 4% to 31% larger.
 - **Time:** other programs were running, so take the seconds as a rough guide.
 
 ## How far to trust the numbers

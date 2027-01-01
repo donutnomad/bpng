@@ -23,7 +23,7 @@
 
 **bpng** makes PNG files smaller. It is written in Zig without dependencies, and can be used from the command line, Rust, Go and the browser.
 
-- **Limited colors:** at most 256 colors, like TinyPNG. Its files for 42 test pictures are 6.5% smaller in total, and SSIMULACRA2 rates all 42 closer to the original. [Other measures](#256-colors-against-tinypng) are mixed.
+- **Limited colors:** at most 256 colors, like TinyPNG. Its files for 42 test pictures are 5.9% smaller in total, and SSIMULACRA2 rates all 42 closer to the original. [Other measures](#256-colors-against-tinypng) are mixed.
 - **Lossless:** about the same size as the strongest level of ECT (36.51 and 36.58 MB), in 11 seconds instead of 261.
 - **Lossy:** five levels, from smallest to finest.
 
@@ -34,13 +34,13 @@ Each row shows the same detail, four times as large. The number is the quality m
 | Original | TinyPNG | FinPNG -l3 | bpng --colors | bpng -l3 |
 |:-:|:-:|:-:|:-:|:-:|
 | <img src="docs/img/drill/crop-original.png" width="165" alt=""> | <img src="docs/img/drill/crop-tinypng.png" width="165" alt=""> | <img src="docs/img/drill/crop-finpng.png" width="165" alt=""> | <img src="docs/img/drill/crop-colors.png" width="165" alt=""> | <img src="docs/img/drill/crop-lossy.png" width="165" alt=""> |
-| 1.14 MB | 384 KB<br>quality 82.0 | 268 KB<br>quality 82.1 | **359 KB**<br>quality 85.2 | **260 KB**<br>quality 83.0 |
+| 1.14 MB | 384 KB<br>quality 82.0 | 268 KB<br>quality 82.1 | **363 KB**<br>quality 85.0 | **272 KB**<br>quality 83.9 |
 | <img src="docs/img/lake/crop-original.png" width="165" alt=""> | <img src="docs/img/lake/crop-tinypng.png" width="165" alt=""> | <img src="docs/img/lake/crop-finpng.png" width="165" alt=""> | <img src="docs/img/lake/crop-colors.png" width="165" alt=""> | <img src="docs/img/lake/crop-lossy.png" width="165" alt=""> |
-| 1.91 MB | 498 KB<br>quality 72.0 | 705 KB<br>quality 83.9 | **487 KB**<br>quality 75.7 | **721 KB**<br>quality 82.9 |
+| 1.91 MB | 498 KB<br>quality 72.0 | 705 KB<br>quality 83.9 | **486 KB**<br>quality 75.1 | **721 KB**<br>quality 82.9 |
 | <img src="docs/img/teton/crop-original.png" width="165" alt=""> | <img src="docs/img/teton/crop-tinypng.png" width="165" alt=""> | <img src="docs/img/teton/crop-finpng.png" width="165" alt=""> | <img src="docs/img/teton/crop-colors.png" width="165" alt=""> | <img src="docs/img/teton/crop-lossy.png" width="165" alt=""> |
-| 1.52 MB | 499 KB<br>quality 84.4 | 426 KB<br>quality 81.0 | **478 KB**<br>quality 87.5 | **363 KB**<br>quality 83.1 |
+| 1.52 MB | 499 KB<br>quality 84.4 | 426 KB<br>quality 81.0 | **477 KB**<br>quality 87.4 | **368 KB**<br>quality 83.5 |
 | <img src="docs/img/lathe/crop-original.png" width="165" alt=""> | <img src="docs/img/lathe/crop-tinypng.png" width="165" alt=""> | <img src="docs/img/lathe/crop-finpng.png" width="165" alt=""> | <img src="docs/img/lathe/crop-colors.png" width="165" alt=""> | <img src="docs/img/lathe/crop-lossy.png" width="165" alt=""> |
-| 1.22 MB | 462 KB<br>quality 77.6 | 283 KB<br>quality 81.4 | **370 KB**<br>quality 83.6 | **270 KB**<br>quality 83.3 |
+| 1.22 MB | 462 KB<br>quality 77.6 | 283 KB<br>quality 81.4 | **367 KB**<br>quality 83.5 | **281 KB**<br>quality 83.6 |
 
 On the [website](https://donutnomad.github.io/bpng/) you can drag the divider, zoom to 8×, see a heat map of the changes, and [compress your own picture](https://donutnomad.github.io/bpng/#try) without uploading it.
 
@@ -141,19 +141,19 @@ The test set has 42 public pictures, 45.0 MB in total: icons, photos, screenshot
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/chart-tinypng-dark.svg">
-  <img src="docs/img/chart-tinypng-light.svg" alt="Size and quality of 42 pictures compared with TinyPNG. All points are above zero, 30 are on the smaller side" width="800">
+  <img src="docs/img/chart-tinypng-light.svg" alt="Size and quality of 42 pictures compared with TinyPNG. All points are above zero, 32 are on the smaller side" width="800">
 </picture>
 
 | 42 pictures | TinyPNG | bpng `--colors` | bpng better / worse |
 |---|---:|---:|---:|
-| Total size | 13.88 MB | **12.98 MB** | 30 / 12 |
-| SSIMULACRA2 | 84.7 | **89.0** | 42 / 0 |
-| SSIM, brightness | 0.9928 | **0.9939** | 32 / 4 |
-| SSIM, red green blue | **0.9880** | 0.9864 | 13 / 28 |
-| PSNR | 44.6 dB | 50.2 dB | 13 / 29 |
-| Color error | 0.84 | **0.74** | 37 / 1 |
+| Total size | 13.88 MB | **13.06 MB** | 32 / 10 |
+| SSIMULACRA2 | 84.7 | **88.9** | 42 / 0 |
+| SSIM, brightness | 0.9928 | **0.9939** | 33 / 4 |
+| SSIM, red green blue | **0.9880** | 0.9863 | 12 / 28 |
+| PSNR | 44.6 dB | 50.1 dB | 12 / 29 |
+| Color error | 0.84 | **0.75** | 35 / 1 |
 
-Color error (CIEDE2000) is better when lower. The mean PSNR of bpng is high only because its five lossless pictures count as 99 dB. TinyPNG always removes metadata, so bpng ran with `--strip`. Without it the total is 6.0% smaller.
+Color error (CIEDE2000) is better when lower. The mean PSNR of bpng is high only because its five lossless pictures count as 99 dB. TinyPNG always removes metadata, so bpng ran with `--strip`. Without it the total is 5.4% smaller.
 
 ### Lossy levels, against FinPNG
 
@@ -164,13 +164,13 @@ Color error (CIEDE2000) is better when lower. The mean PSNR of bpng is high only
 
 | Level | FinPNG | bpng | FinPNG quality | bpng quality |
 |---|---:|---:|---:|---:|
-| `-l1` | 7.87 MB | **6.58 MB** | 69.3 | **72.5** |
-| `-l2` | 8.80 MB | **7.53 MB** | 73.8 | **76.9** |
-| `-l3` (default) | 10.09 MB | 10.12 MB | 80.4 | **82.8** |
-| `-l4` | **12.93 MB** | 13.53 MB | 86.7 | **87.9** |
-| `-l5` | **15.33 MB** | 16.39 MB | 89.8 | **90.1** |
+| `-l1` | 7.87 MB | **6.62 MB** | 69.3 | **73.2** |
+| `-l2` | 8.80 MB | **7.58 MB** | 73.8 | **77.1** |
+| `-l3` (default) | 10.09 MB | 10.10 MB | 80.4 | **82.8** |
+| `-l4` | **12.93 MB** | 13.46 MB | 86.7 | **87.9** |
+| `-l5` | **15.33 MB** | 16.42 MB | 89.8 | **90.1** |
 
-bpng is ahead at levels 1 to 3, except in color error, where wins and losses are about even. At level 4 the two are close, and at level 5 FinPNG is slightly ahead. If quality matters most, `--colors` is the better choice.
+bpng is ahead at levels 1 to 3, except in color error: bpng is better on average, but FinPNG wins slightly more of the pictures. At level 4 the two are close, and at level 5 FinPNG is slightly ahead. If quality matters most, `--colors` is the better choice.
 
 ### Lossless, total time for 42 pictures
 
@@ -192,8 +192,8 @@ Both check their results in the table, and neither does in the chart. At levels 
 
 ## Where it is not better
 
-- **Lossy levels are slow:** they try many settings for each picture. `-l3` needs 32 seconds for the 42 pictures, FinPNG needs 11.
-- **Not every file is smaller:** with `--colors`, 12 of the 42 files are not smaller than those of TinyPNG, and one is 31% larger. Five of the 12 lost nothing at all.
+- **Lossy levels are slow:** they try many settings for each picture. `-l3` needs 26 seconds for the 42 pictures, FinPNG needs 11.
+- **Not every file is smaller:** with `--colors`, 10 of the 42 files are not smaller than those of TinyPNG, and one is 31% larger. Five of the 10 lost nothing at all.
 - **Other measures disagree:** by PSNR and by SSIM of the color channels, TinyPNG is closer to the original on about two thirds of the pictures. bpng also uses its own version of SSIMULACRA2 inside to choose how strongly to compress, which helps it in that measure.
 - **No blind test:** the conclusions rest on measurements and on looking at details. Nobody was asked to judge the pictures.
 

@@ -27,7 +27,7 @@
 <header class="hero">
   <div class="desk sun">
     <h1>Smaller PNGs. Judge the difference yourself</h1>
-    <p>bpng is a PNG compressor written in Zig, without dependencies. At 256 colors, its files for 42 test pictures are 6.5% smaller in total than those of TinyPNG.</p>
+    <p>bpng is a PNG compressor written in Zig, without dependencies. At 256 colors, its files for 42 test pictures are 5.9% smaller in total than those of TinyPNG.</p>
     <div class="cta"><a class="btn" href="#try">Compress a picture</a><a class="btn alt" href="https://github.com/donutnomad/bpng">Source code</a></div>
     <fieldset><legend>Whose result to show on the right half</legend><div id="rows"></div></fieldset>
   </div>
@@ -54,25 +54,25 @@
     <h2>256 colors, compared with TinyPNG</h2>
     <p class="lead">TinyPNG reduces a picture to 256 colors. <code>bpng --colors</code> does the same, so the two files can be compared directly.</p>
     <p class="note">The result depends on the measure. SSIMULACRA2, color error and SSIM of brightness favor bpng. SSIM of the red, green and blue channels and PSNR favor TinyPNG on most pictures. The mean PSNR of bpng is high only because its five lossless pictures count as 99 dB.</p>
-    <p class="note">TinyPNG always removes metadata, so bpng ran with <code>--strip</code>. Without it the total is 6.0% smaller.</p>
+    <p class="note">TinyPNG always removes metadata, so bpng ran with <code>--strip</code>. Without it the total is 5.4% smaller.</p>
   </div>
   <div>
     <div class="nums">
-      <div><div class="big">−6.5<small>%</small></div><p>total size</p></div>
-      <div><div class="big">30<small>/ 42</small></div><p>smaller files</p></div>
+      <div><div class="big">−5.9<small>%</small></div><p>total size</p></div>
+      <div><div class="big">32<small>/ 42</small></div><p>smaller files</p></div>
       <div><div class="big">42<small>/ 42</small></div><p>higher SSIMULACRA2</p></div>
     </div>
     <div class="key"><span>Upwards: difference in quality</span><span><i style="background:var(--mark)"></i>lossy, 37 pictures</span><span><i class="d" style="background:var(--odd)"></i>bpng lost nothing, 5 pictures</span></div>
-    <div class="plot" id="dots"><svg role="img" aria-label="Scatter plot of 42 pictures: size compared with TinyPNG, and difference in quality. All points are above zero, 30 are on the smaller side."></svg><div class="tip" hidden></div></div>
+    <div class="plot" id="dots"><svg role="img" aria-label="Scatter plot of 42 pictures: size compared with TinyPNG, and difference in quality. All points are above zero, 32 are on the smaller side."></svg><div class="tip" hidden></div></div>
     <div class="scroll" style="margin-top:34px"><table>
       <thead><tr><th>42 pictures</th><th>TinyPNG</th><th>bpng</th><th>Better / worse</th></tr></thead>
       <tbody>
-        <tr><td>Total size</td><td>13.88 MB</td><td><b>12.98 MB</b></td><td>30 / 12</td></tr>
-        <tr><td>SSIMULACRA2</td><td>84.7</td><td><b>89.0</b></td><td>42 / 0</td></tr>
-        <tr><td>SSIM, brightness</td><td>0.9928</td><td><b>0.9939</b></td><td>32 / 4</td></tr>
-        <tr><td>SSIM, red green blue</td><td><b>0.9880</b></td><td>0.9864</td><td>13 / 28</td></tr>
-        <tr><td>PSNR</td><td>44.6 dB</td><td>50.2 dB</td><td>13 / 29</td></tr>
-        <tr><td>Color error</td><td>0.84</td><td><b>0.74</b></td><td>37 / 1</td></tr>
+        <tr><td>Total size</td><td>13.88 MB</td><td><b>13.06 MB</b></td><td>32 / 10</td></tr>
+        <tr><td>SSIMULACRA2</td><td>84.7</td><td><b>88.9</b></td><td>42 / 0</td></tr>
+        <tr><td>SSIM, brightness</td><td>0.9928</td><td><b>0.9939</b></td><td>33 / 4</td></tr>
+        <tr><td>SSIM, red green blue</td><td><b>0.9880</b></td><td>0.9863</td><td>12 / 28</td></tr>
+        <tr><td>PSNR</td><td>44.6 dB</td><td>50.1 dB</td><td>12 / 29</td></tr>
+        <tr><td>Color error</td><td>0.84</td><td><b>0.75</b></td><td>35 / 1</td></tr>
       </tbody></table></div>
     <details><summary>All 42 pictures</summary><div class="scroll"><table id="all"><thead><tr><th>Picture</th><th>Size against TinyPNG</th><th>Quality of bpng</th><th>Difference</th></tr></thead><tbody></tbody></table></div></details>
   </div>
@@ -82,7 +82,7 @@
   <div>
     <h2>Five lossy levels, next to those of FinPNG</h2>
     <p class="lead">Both tools have levels from <code>-l1</code>, the smallest, to <code>-l5</code>, the finest. Farther up and to the left is better.</p>
-    <p class="note">bpng is ahead at levels 1 to 3, except in color error, where wins and losses are about even. At level 4 the two are close, and at level 5 FinPNG is slightly ahead. If quality matters most, <code>bpng --colors</code> is the better choice.</p>
+    <p class="note">bpng is ahead at levels 1 to 3, except in color error: bpng is better on average, but FinPNG wins slightly more of the pictures. At level 4 the two are close, and at level 5 FinPNG is slightly ahead. If quality matters most, <code>bpng --colors</code> is the better choice.</p>
     <p class="note">bpng uses its own version of SSIMULACRA2 inside to choose how strongly to compress, which helps it in this measure.</p>
   </div>
   <div>
@@ -90,11 +90,11 @@
     <div class="scroll" style="margin-top:34px"><table>
       <thead><tr><th>Level</th><th>FinPNG</th><th>bpng</th><th>FinPNG quality</th><th>bpng quality</th></tr></thead>
       <tbody>
-        <tr><td><code>-l1</code></td><td>7.87 MB</td><td><b>6.58 MB</b></td><td>69.3</td><td><b>72.5</b></td></tr>
-        <tr><td><code>-l2</code></td><td>8.80 MB</td><td><b>7.53 MB</b></td><td>73.8</td><td><b>76.9</b></td></tr>
-        <tr><td><code>-l3</code>, default</td><td>10.09 MB</td><td>10.12 MB</td><td>80.4</td><td><b>82.8</b></td></tr>
-        <tr><td><code>-l4</code></td><td><b>12.93 MB</b></td><td>13.53 MB</td><td>86.7</td><td><b>87.9</b></td></tr>
-        <tr><td><code>-l5</code></td><td><b>15.33 MB</b></td><td>16.39 MB</td><td>89.8</td><td><b>90.1</b></td></tr>
+        <tr><td><code>-l1</code></td><td>7.87 MB</td><td><b>6.62 MB</b></td><td>69.3</td><td><b>73.2</b></td></tr>
+        <tr><td><code>-l2</code></td><td>8.80 MB</td><td><b>7.58 MB</b></td><td>73.8</td><td><b>77.1</b></td></tr>
+        <tr><td><code>-l3</code>, default</td><td>10.09 MB</td><td>10.10 MB</td><td>80.4</td><td><b>82.8</b></td></tr>
+        <tr><td><code>-l4</code></td><td><b>12.93 MB</b></td><td>13.46 MB</td><td>86.7</td><td><b>87.9</b></td></tr>
+        <tr><td><code>-l5</code></td><td><b>15.33 MB</b></td><td>16.42 MB</td><td>89.8</td><td><b>90.1</b></td></tr>
       </tbody></table></div>
   </div>
 </div></section>
@@ -105,7 +105,7 @@
   <div class="side">
     <div style="position:static"><h3>Total time of five tools</h3><p class="note" style="margin-bottom:16px">42 pictures, 45.0 MB before. The compressed total is below each name. None of the tools checks its result here.</p></div>
     <div class="bars" id="time"></div>
-    <div style="position:static"><h3>Level by level with FinPNG</h3><p class="note">Here both check the result before writing it. At levels 1 to 3 the sizes differ by only 0.05% to 0.2%, and bpng does not win every picture: 40 to 50% of them are slightly larger than with FinPNG.</p><p class="note">Measured on a virtual machine with 12 cores of an M4 Pro. oxipng, ECT and zopflipng ran once. bpng also has a slower level 4: 36.44 MB in 187 seconds.</p></div>
+    <div style="position:static"><h3>Level by level with FinPNG</h3><p class="note">Here both check the result before writing it. At levels 1 to 3 the sizes differ by only 0.05% to 0.2%, and bpng does not win every picture: 40 to 50% of them are slightly larger than with FinPNG.</p><p class="note">Measured on a virtual machine with 12 cores of an M4 Pro. oxipng, ECT and zopflipng ran once. bpng also has a slower level 4: 36.45 MB in 53 seconds.</p></div>
     <div class="scroll"><table>
       <thead><tr><th>Level</th><th>FinPNG</th><th>bpng</th><th>FinPNG time</th><th>bpng time</th></tr></thead>
       <tbody>
@@ -120,8 +120,8 @@
 <section class="band" id="limits"><div class="in">
   <h2>Where it is not better</h2>
   <div class="cost">
-    <div><b>2 to 3 times slower</b><p>The lossy levels try many settings for each picture. <code>-l3</code> needs 32 seconds for the 42 pictures, FinPNG needs 11.</p></div>
-    <div><b>12 not smaller</b><p>With <code>--colors</code>, 12 of the 42 files are not smaller than those of TinyPNG, and one is 31% larger. Five of the 12 lost nothing at all.</p></div>
+    <div><b>1.5 to 2.4 times as long</b><p>The lossy levels try many settings for each picture. <code>-l3</code> needs 26 seconds for the 42 pictures, FinPNG needs 11.</p></div>
+    <div><b>10 not smaller</b><p>With <code>--colors</code>, 10 of the 42 files are not smaller than those of TinyPNG, and one is 31% larger. Five of the 10 lost nothing at all.</p></div>
     <div><b>Other measures</b><p>By PSNR and by SSIM of the color channels, TinyPNG is closer to the original on about two thirds of the pictures.</p></div>
     <div><b>No blind test</b><p>The conclusions rest on measurements and on looking at details. Nobody was asked to judge the pictures. That is why the comparison comes first on this page.</p></div>
   </div>
@@ -132,8 +132,8 @@
     <h2>Try it in the browser</h2>
     <p class="lead">Your picture is not uploaded. The page compresses it itself, with WebAssembly.</p>
     <fieldset><legend>How</legend>
-      <label class="opt"><input type="radio" name="mode" id="m2" value="2" checked>256 colors<small>closest to what TinyPNG does, about a second</small></label>
-      <label class="opt"><input type="radio" name="mode" id="m1" value="1">Lossy, five levels<small>from smallest to finest, takes about 10 seconds</small></label>
+      <label class="opt"><input type="radio" name="mode" id="m2" value="2" checked>256 colors<small>closest to what TinyPNG does, about half a second</small></label>
+      <label class="opt"><input type="radio" name="mode" id="m1" value="1">Lossy, five levels<small>from smallest to finest, takes about 5 seconds</small></label>
       <label class="opt"><input type="radio" name="mode" id="m0" value="0">Lossless<small>every pixel stays the same</small></label>
     </fieldset>
     <div id="q" hidden><div class="seg levels" id="levels" role="group" aria-label="Lossy level"></div><p id="about"></p></div>
@@ -149,7 +149,7 @@
 </div></section>
 
 <section class="half" id="modes">
-  <figure><img src="img/lathe/colors.png" alt="A woman with a patterned headscarf working at a lathe" loading="lazy"><figcaption>This photo is a result of <code>bpng --colors</code>: 1.22 MB became 370 KB</figcaption></figure>
+  <figure><img src="img/lathe/colors.png" alt="A woman with a patterned headscarf working at a lathe" loading="lazy"><figcaption>This photo is a result of <code>bpng --colors</code>: 1.22 MB became 367 KB</figcaption></figure>
   <div>
     <h2>Three ways to compress</h2>
     <div class="mode"><h3>Lossless</h3><p>The pixels stay the same and are only stored more tightly. Files are replaced in place, and left alone if they cannot get smaller.</p><pre>bpng *.png</pre></div>

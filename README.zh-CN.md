@@ -23,7 +23,7 @@
 
 **bpng** 是用 Zig 写的 PNG 压缩工具，零依赖，可以在命令行、Rust、Go 和浏览器里用。
 
-- **限色：** 和 TinyPNG 一样最多用 256 色。42 张测试图总体积比它小 6.5%，SSIMULACRA2 判定 42 张都更接近原图。[其他指标](#同样-256-色对-tinypng)有好有坏。
+- **限色：** 和 TinyPNG 一样最多用 256 色。42 张测试图总体积比它小 5.9%，SSIMULACRA2 判定 42 张都更接近原图。[其他指标](#同样-256-色对-tinypng)有好有坏。
 - **无损：** 总体积与 ECT 最高档相当（36.51 对 36.58 MB），耗时 11 秒对 261 秒。
 - **有损：** 分五档，从最小到最清晰。
 
@@ -34,13 +34,13 @@
 | 原图 | TinyPNG | FinPNG -l3 | bpng --colors | bpng -l3 |
 |:-:|:-:|:-:|:-:|:-:|
 | <img src="docs/img/drill/crop-original.png" width="165" alt=""> | <img src="docs/img/drill/crop-tinypng.png" width="165" alt=""> | <img src="docs/img/drill/crop-finpng.png" width="165" alt=""> | <img src="docs/img/drill/crop-colors.png" width="165" alt=""> | <img src="docs/img/drill/crop-lossy.png" width="165" alt=""> |
-| 1.14 MB | 384 KB<br>画质 82.0 | 268 KB<br>画质 82.1 | **359 KB**<br>画质 85.2 | **260 KB**<br>画质 83.0 |
+| 1.14 MB | 384 KB<br>画质 82.0 | 268 KB<br>画质 82.1 | **363 KB**<br>画质 85.0 | **272 KB**<br>画质 83.9 |
 | <img src="docs/img/lake/crop-original.png" width="165" alt=""> | <img src="docs/img/lake/crop-tinypng.png" width="165" alt=""> | <img src="docs/img/lake/crop-finpng.png" width="165" alt=""> | <img src="docs/img/lake/crop-colors.png" width="165" alt=""> | <img src="docs/img/lake/crop-lossy.png" width="165" alt=""> |
-| 1.91 MB | 498 KB<br>画质 72.0 | 705 KB<br>画质 83.9 | **487 KB**<br>画质 75.7 | **721 KB**<br>画质 82.9 |
+| 1.91 MB | 498 KB<br>画质 72.0 | 705 KB<br>画质 83.9 | **486 KB**<br>画质 75.1 | **721 KB**<br>画质 82.9 |
 | <img src="docs/img/teton/crop-original.png" width="165" alt=""> | <img src="docs/img/teton/crop-tinypng.png" width="165" alt=""> | <img src="docs/img/teton/crop-finpng.png" width="165" alt=""> | <img src="docs/img/teton/crop-colors.png" width="165" alt=""> | <img src="docs/img/teton/crop-lossy.png" width="165" alt=""> |
-| 1.52 MB | 499 KB<br>画质 84.4 | 426 KB<br>画质 81.0 | **478 KB**<br>画质 87.5 | **363 KB**<br>画质 83.1 |
+| 1.52 MB | 499 KB<br>画质 84.4 | 426 KB<br>画质 81.0 | **477 KB**<br>画质 87.4 | **368 KB**<br>画质 83.5 |
 | <img src="docs/img/lathe/crop-original.png" width="165" alt=""> | <img src="docs/img/lathe/crop-tinypng.png" width="165" alt=""> | <img src="docs/img/lathe/crop-finpng.png" width="165" alt=""> | <img src="docs/img/lathe/crop-colors.png" width="165" alt=""> | <img src="docs/img/lathe/crop-lossy.png" width="165" alt=""> |
-| 1.22 MB | 462 KB<br>画质 77.6 | 283 KB<br>画质 81.4 | **370 KB**<br>画质 83.6 | **270 KB**<br>画质 83.3 |
+| 1.22 MB | 462 KB<br>画质 77.6 | 283 KB<br>画质 81.4 | **367 KB**<br>画质 83.5 | **281 KB**<br>画质 83.6 |
 
 [网页](https://donutnomad.github.io/bpng/zh/)上可以拖动分界线、放大到 8 倍，用热力图看改了哪里，也可以[直接压自己的图](https://donutnomad.github.io/bpng/zh/#try)，图片不会上传。
 
@@ -141,19 +141,19 @@ few, err := bpng.Optimize(png, bpng.Colors(256), bpng.Strip())   // 限色，并
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/img/chart-tinypng-zh-dark.svg">
-  <img src="docs/img/chart-tinypng-zh-light.svg" alt="42 张图相对 TinyPNG 的体积和画质，所有点都在零线上方，30 个在左侧" width="800">
+  <img src="docs/img/chart-tinypng-zh-light.svg" alt="42 张图相对 TinyPNG 的体积和画质，所有点都在零线上方，32 个在左侧" width="800">
 </picture>
 
 | 42 张合计 | TinyPNG | bpng `--colors` | bpng 更好 / 更差 |
 |---|---:|---:|---:|
-| 总体积 | 13.88 MB | **12.98 MB** | 30 / 12 |
-| SSIMULACRA2 | 84.7 | **89.0** | 42 / 0 |
-| SSIM，亮度 | 0.9928 | **0.9939** | 32 / 4 |
-| SSIM，RGB 三通道 | **0.9880** | 0.9864 | 13 / 28 |
-| PSNR | 44.6 dB | 50.2 dB | 13 / 29 |
-| 色差 | 0.84 | **0.74** | 37 / 1 |
+| 总体积 | 13.88 MB | **13.06 MB** | 32 / 10 |
+| SSIMULACRA2 | 84.7 | **88.9** | 42 / 0 |
+| SSIM，亮度 | 0.9928 | **0.9939** | 33 / 4 |
+| SSIM，RGB 三通道 | **0.9880** | 0.9863 | 12 / 28 |
+| PSNR | 44.6 dB | 50.1 dB | 12 / 29 |
+| 色差 | 0.84 | **0.75** | 35 / 1 |
 
-色差（CIEDE2000）越低越好。bpng 的平均 PSNR 偏高，只是因为 5 张无损的图按 99 dB 计入。TinyPNG 总会去掉元数据，所以 bpng 也加了 `--strip`，不加时总体积小 6.0%。
+色差（CIEDE2000）越低越好。bpng 的平均 PSNR 偏高，只是因为 5 张无损的图按 99 dB 计入。TinyPNG 总会去掉元数据，所以 bpng 也加了 `--strip`，不加时总体积小 5.4%。
 
 ### 有损档位，对 FinPNG
 
@@ -164,13 +164,13 @@ few, err := bpng.Optimize(png, bpng.Colors(256), bpng.Strip())   // 限色，并
 
 | 档位 | FinPNG | bpng | FinPNG 画质 | bpng 画质 |
 |---|---:|---:|---:|---:|
-| `-l1` | 7.87 MB | **6.58 MB** | 69.3 | **72.5** |
-| `-l2` | 8.80 MB | **7.53 MB** | 73.8 | **76.9** |
-| `-l3`（默认） | 10.09 MB | 10.12 MB | 80.4 | **82.8** |
-| `-l4` | **12.93 MB** | 13.53 MB | 86.7 | **87.9** |
-| `-l5` | **15.33 MB** | 16.39 MB | 89.8 | **90.1** |
+| `-l1` | 7.87 MB | **6.62 MB** | 69.3 | **73.2** |
+| `-l2` | 8.80 MB | **7.58 MB** | 73.8 | **77.1** |
+| `-l3`（默认） | 10.09 MB | 10.10 MB | 80.4 | **82.8** |
+| `-l4` | **12.93 MB** | 13.46 MB | 86.7 | **87.9** |
+| `-l5` | **15.33 MB** | 16.42 MB | 89.8 | **90.1** |
 
-1 到 3 档 bpng 领先，只有色差一项互有胜负。4 档接近，5 档 FinPNG 略好。如果最看重画质，用 `--colors` 更合适。
+1 到 3 档 bpng 领先，只有色差例外：平均值是 bpng 更好，但 FinPNG 赢的张数略多。4 档接近，5 档 FinPNG 略好。如果最看重画质，用 `--colors` 更合适。
 
 ### 无损，42 张图的总耗时
 
@@ -192,8 +192,8 @@ few, err := bpng.Optimize(png, bpng.Colors(256), bpng.Strip())   // 限色，并
 
 ## 不占优的地方
 
-- **有损档位慢：** 它要对每张图反复试压。42 张图用 `-l3` 要 32 秒，FinPNG 要 11 秒。
-- **不是每张都更小：** `--colors` 有 12 张没能比 TinyPNG 小，最多大 31%，其中 5 张没有丢掉任何信息。
+- **有损档位慢：** 它要对每张图反复试压。42 张图用 `-l3` 要 26 秒，FinPNG 要 11 秒。
+- **不是每张都更小：** `--colors` 有 10 张没能比 TinyPNG 小，最多大 31%，其中 5 张没有丢掉任何信息。
 - **换个指标结论会变：** 按 PSNR 和 RGB 三通道的 SSIM 算，约三分之二的图是 TinyPNG 更接近原图。另外，bpng 内部也用自己实现的 SSIMULACRA2 来决定压多狠，所以这个指标对它有利。
 - **没有盲测：** 画质结论来自测量和局部放大查看，没有请人做过主观评测。
 

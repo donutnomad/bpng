@@ -27,7 +27,7 @@
 <header class="hero">
   <div class="desk sun">
     <h1>把&nbsp;PNG&nbsp;压小，<br>差别你自己看</h1>
-    <p>bpng 是用 Zig 写的 PNG 压缩工具，零依赖。同样限 256 色，42 张测试图总体积比 TinyPNG 小 6.5%。</p>
+    <p>bpng 是用 Zig 写的 PNG 压缩工具，零依赖。同样限 256 色，42 张测试图总体积比 TinyPNG 小 5.9%。</p>
     <div class="cta"><a class="btn" href="#try">压一张自己的图</a><a class="btn alt" href="https://github.com/donutnomad/bpng">查看源码</a></div>
     <fieldset><legend>照片右半边显示谁的结果</legend><div id="rows"></div></fieldset>
   </div>
@@ -54,25 +54,25 @@
     <h2>同样 256 色，和 TinyPNG 比</h2>
     <p class="lead">TinyPNG 把颜色减到 256 种，<code>bpng --colors</code> 做同样的事，所以可以各出一个文件直接比。</p>
     <p class="note">换个指标，结论会变。SSIMULACRA2、色差和亮度 SSIM 是 bpng 更好。RGB 三通道的 SSIM 和 PSNR，多数图是 TinyPNG 更好。bpng 的平均 PSNR 偏高，只是因为 5 张无损的图按 99 dB 计入。</p>
-    <p class="note">TinyPNG 总会去掉元数据，所以 bpng 也加了 <code>--strip</code>。不加时总体积小 6.0%。</p>
+    <p class="note">TinyPNG 总会去掉元数据，所以 bpng 也加了 <code>--strip</code>。不加时总体积小 5.4%。</p>
   </div>
   <div>
     <div class="nums">
-      <div><div class="big">−6.5<small>%</small></div><p>总体积</p></div>
-      <div><div class="big">30<small>/ 42</small></div><p>体积更小</p></div>
+      <div><div class="big">−5.9<small>%</small></div><p>总体积</p></div>
+      <div><div class="big">32<small>/ 42</small></div><p>体积更小</p></div>
       <div><div class="big">42<small>/ 42</small></div><p>SSIMULACRA2 更高</p></div>
     </div>
     <div class="key"><span>纵轴：画质差</span><span><i style="background:var(--mark)"></i>有损结果，37 张</span><span><i class="d" style="background:var(--odd)"></i>bpng 完全无损，5 张</span></div>
-    <div class="plot" id="dots"><svg role="img" aria-label="42 张图的散点图：横轴是体积相对 TinyPNG 的变化，纵轴是画质差。所有点都在零线上方，30 个在左侧。"></svg><div class="tip" hidden></div></div>
+    <div class="plot" id="dots"><svg role="img" aria-label="42 张图的散点图：横轴是体积相对 TinyPNG 的变化，纵轴是画质差。所有点都在零线上方，32 个在左侧。"></svg><div class="tip" hidden></div></div>
     <div class="scroll" style="margin-top:34px"><table>
       <thead><tr><th>42 张合计</th><th>TinyPNG</th><th>bpng</th><th>更好 / 更差</th></tr></thead>
       <tbody>
-        <tr><td>总体积</td><td>13.88 MB</td><td><b>12.98 MB</b></td><td>30 / 12</td></tr>
-        <tr><td>SSIMULACRA2</td><td>84.7</td><td><b>89.0</b></td><td>42 / 0</td></tr>
-        <tr><td>SSIM，亮度</td><td>0.9928</td><td><b>0.9939</b></td><td>32 / 4</td></tr>
-        <tr><td>SSIM，RGB 三通道</td><td><b>0.9880</b></td><td>0.9864</td><td>13 / 28</td></tr>
-        <tr><td>PSNR</td><td>44.6 dB</td><td>50.2 dB</td><td>13 / 29</td></tr>
-        <tr><td>色差</td><td>0.84</td><td><b>0.74</b></td><td>37 / 1</td></tr>
+        <tr><td>总体积</td><td>13.88 MB</td><td><b>13.06 MB</b></td><td>32 / 10</td></tr>
+        <tr><td>SSIMULACRA2</td><td>84.7</td><td><b>88.9</b></td><td>42 / 0</td></tr>
+        <tr><td>SSIM，亮度</td><td>0.9928</td><td><b>0.9939</b></td><td>33 / 4</td></tr>
+        <tr><td>SSIM，RGB 三通道</td><td><b>0.9880</b></td><td>0.9863</td><td>12 / 28</td></tr>
+        <tr><td>PSNR</td><td>44.6 dB</td><td>50.1 dB</td><td>12 / 29</td></tr>
+        <tr><td>色差</td><td>0.84</td><td><b>0.75</b></td><td>35 / 1</td></tr>
       </tbody></table></div>
     <details><summary>42 张逐张数据</summary><div class="scroll"><table id="all"><thead><tr><th>图片</th><th>体积相对 TinyPNG</th><th>bpng 画质</th><th>画质差</th></tr></thead><tbody></tbody></table></div></details>
   </div>
@@ -82,7 +82,7 @@
   <div>
     <h2>五个有损档位，和 FinPNG 逐档比</h2>
     <p class="lead">两个工具都分 <code>-l1</code> 到 <code>-l5</code> 五档，<code>-l1</code> 最小，<code>-l5</code> 最清晰。图上越靠左上越好。</p>
-    <p class="note">1 到 3 档 bpng 领先，只有色差一项互有胜负。4 档接近，5 档 FinPNG 略好。如果最看重画质，用 <code>bpng --colors</code> 更合适。</p>
+    <p class="note">1 到 3 档 bpng 领先，只有色差例外：平均值是 bpng 更好，但 FinPNG 赢的张数略多。4 档接近，5 档 FinPNG 略好。如果最看重画质，用 <code>bpng --colors</code> 更合适。</p>
     <p class="note">bpng 内部也用自己实现的 SSIMULACRA2 来决定压多狠，所以这个指标对它有利。</p>
   </div>
   <div>
@@ -90,11 +90,11 @@
     <div class="scroll" style="margin-top:34px"><table>
       <thead><tr><th>档位</th><th>FinPNG</th><th>bpng</th><th>FinPNG 画质</th><th>bpng 画质</th></tr></thead>
       <tbody>
-        <tr><td><code>-l1</code></td><td>7.87 MB</td><td><b>6.58 MB</b></td><td>69.3</td><td><b>72.5</b></td></tr>
-        <tr><td><code>-l2</code></td><td>8.80 MB</td><td><b>7.53 MB</b></td><td>73.8</td><td><b>76.9</b></td></tr>
-        <tr><td><code>-l3</code>，默认</td><td>10.09 MB</td><td>10.12 MB</td><td>80.4</td><td><b>82.8</b></td></tr>
-        <tr><td><code>-l4</code></td><td><b>12.93 MB</b></td><td>13.53 MB</td><td>86.7</td><td><b>87.9</b></td></tr>
-        <tr><td><code>-l5</code></td><td><b>15.33 MB</b></td><td>16.39 MB</td><td>89.8</td><td><b>90.1</b></td></tr>
+        <tr><td><code>-l1</code></td><td>7.87 MB</td><td><b>6.62 MB</b></td><td>69.3</td><td><b>73.2</b></td></tr>
+        <tr><td><code>-l2</code></td><td>8.80 MB</td><td><b>7.58 MB</b></td><td>73.8</td><td><b>77.1</b></td></tr>
+        <tr><td><code>-l3</code>，默认</td><td>10.09 MB</td><td>10.10 MB</td><td>80.4</td><td><b>82.8</b></td></tr>
+        <tr><td><code>-l4</code></td><td><b>12.93 MB</b></td><td>13.46 MB</td><td>86.7</td><td><b>87.9</b></td></tr>
+        <tr><td><code>-l5</code></td><td><b>15.33 MB</b></td><td>16.42 MB</td><td>89.8</td><td><b>90.1</b></td></tr>
       </tbody></table></div>
   </div>
 </div></section>
@@ -105,7 +105,7 @@
   <div class="side">
     <div style="position:static"><h3>和其他工具比总耗时</h3><p class="note" style="margin-bottom:16px">42 张图，原本共 45.0 MB。名字下面是压缩后的总体积，都不核对结果。</p></div>
     <div class="bars" id="time"></div>
-    <div style="position:static"><h3>和 FinPNG 逐档比</h3><p class="note">这里两边都在写盘前核对结果。1 到 3 档的体积只差 0.05% 到 0.2%，而且不是每张都赢，各档有四到五成的图比 FinPNG 略大。</p><p class="note">测试机是 12 核的 M4 Pro 虚拟机。oxipng、ECT 和 zopflipng 只跑了一次。bpng 还有更慢的 4 档，36.44 MB，用时 187 秒。</p></div>
+    <div style="position:static"><h3>和 FinPNG 逐档比</h3><p class="note">这里两边都在写盘前核对结果。1 到 3 档的体积只差 0.05% 到 0.2%，而且不是每张都赢，各档有四到五成的图比 FinPNG 略大。</p><p class="note">测试机是 12 核的 M4 Pro 虚拟机。oxipng、ECT 和 zopflipng 只跑了一次。bpng 还有更慢的 4 档，36.45 MB，用时 53 秒。</p></div>
     <div class="scroll"><table>
       <thead><tr><th>档位</th><th>FinPNG</th><th>bpng</th><th>FinPNG 耗时</th><th>bpng 耗时</th></tr></thead>
       <tbody>
@@ -120,8 +120,8 @@
 <section class="band" id="limits"><div class="in">
   <h2>哪些地方它不占优</h2>
   <div class="cost">
-    <div><b>慢 2 到 3 倍</b><p>有损档位要对每张图反复试压。42 张图用 <code>-l3</code> 要 32 秒，FinPNG 要 11 秒。</p></div>
-    <div><b>12 张不更小</b><p><code>--colors</code> 有 12 张没能比 TinyPNG 小，最多大 31%。其中 5 张没有丢掉任何信息。</p></div>
+    <div><b>耗时 1.5 到 2.4 倍</b><p>有损档位要对每张图反复试压。42 张图用 <code>-l3</code> 要 26 秒，FinPNG 要 11 秒。</p></div>
+    <div><b>10 张不更小</b><p><code>--colors</code> 有 10 张没能比 TinyPNG 小，最多大 31%。其中 5 张没有丢掉任何信息。</p></div>
     <div><b>换个指标会变</b><p>按 PSNR 和 RGB 三通道的 SSIM 算，约三分之二的图是 TinyPNG 更接近原图。</p></div>
     <div><b>没有盲测</b><p>画质结论来自测量和局部放大查看，没有请人做过主观评测。所以对比工具放在最前面，你可以自己判断。</p></div>
   </div>
@@ -132,8 +132,8 @@
     <h2>在浏览器里压一张</h2>
     <p class="lead">图片不会上传，压缩由这个页面里的 WebAssembly 完成。</p>
     <fieldset><legend>怎么压</legend>
-      <label class="opt"><input type="radio" name="mode" id="m2" value="2" checked>限 256 色<small>最接近 TinyPNG 的做法，约 1 秒</small></label>
-      <label class="opt"><input type="radio" name="mode" id="m1" value="1">有损，分五档<small>从最小到最清晰，大约要等 10 秒</small></label>
+      <label class="opt"><input type="radio" name="mode" id="m2" value="2" checked>限 256 色<small>最接近 TinyPNG 的做法，约半秒</small></label>
+      <label class="opt"><input type="radio" name="mode" id="m1" value="1">有损，分五档<small>从最小到最清晰，大约要等 5 秒</small></label>
       <label class="opt"><input type="radio" name="mode" id="m0" value="0">无损<small>每个像素都不变</small></label>
     </fieldset>
     <div id="q" hidden><div class="seg levels" id="levels" role="group" aria-label="有损档位"></div><p id="about"></p></div>
@@ -149,7 +149,7 @@
 </div></section>
 
 <section class="half" id="modes">
-  <figure><img src="../img/lathe/colors.png" alt="一位戴花头巾的女工在操作车床" loading="lazy"><figcaption>这张照片就是 <code>bpng --colors</code> 的结果：1.22 MB 压到 370 KB</figcaption></figure>
+  <figure><img src="../img/lathe/colors.png" alt="一位戴花头巾的女工在操作车床" loading="lazy"><figcaption>这张照片就是 <code>bpng --colors</code> 的结果：1.22 MB 压到 367 KB</figcaption></figure>
   <div>
     <h2>三种压法</h2>
     <div class="mode"><h3>无损</h3><p>像素完全不变，只换更紧凑的写法。默认原地替换，压不小就不动原文件。</p><pre>bpng *.png</pre></div>
