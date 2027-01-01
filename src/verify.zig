@@ -144,6 +144,7 @@ fn same(arena: Allocator, a: *const Image, b: *const Image, alpha: bool) !bool {
     if (!alpha and a.fmt.color == b.fmt.color and a.fmt.depth == b.fmt.depth and a.fmt.color != .indexed and a.key == null and b.key == null) {
         return std.mem.eql(u8, a.data, b.data);
     }
+    if (a.fmt.depth < 8 and a.fmt.depth == b.fmt.depth) return samePacked(a, b, alpha);
     if (a.fmt.depth <= 8 and b.fmt.depth <= 8) {
         for (try reduce.toRgba(arena, a.*), try reduce.toRgba(arena, b.*)) |x, y| {
             if (@as(u32, @bitCast(x)) != @as(u32, @bitCast(y)) and !(alpha and x[3] == 0 and y[3] == 0)) return false;
@@ -155,6 +156,34 @@ fn same(arena: Allocator, a: *const Image, b: *const Image, alpha: bool) !bool {
         const y = wide(b, i);
         if (!std.mem.eql(u16, &x, &y) and !(alpha and x[3] == 0 and y[3] == 0)) return false;
     }
+    return true;
+}
+
+/// The same for two images with equally many, less than 8 bits per pixel: every pair of bytes is
+/// looked into just once.
+fn samePacked(a: *const Image, b: *const Image, alpha: bool) bool {
+    const d: usize = a.fmt.depth;
+    const ca = reduce.sampleColors(a);
+    const cb = reduce.sampleColors(b);
+    const top = (@as(usize, 1) << @intCast(d)) - 1;
+    var equal: [16]u16 = @splat(0); // by samples of `a`, a bit for each of `b`
+    for (equal[0 .. top + 1], ca[0 .. top + 1]) |*e, x| for (cb[0 .. top + 1], 0..) |y, v| {
+        if (std.mem.eql(u8, &x, &y) or (alpha and x[3] == 0 and y[3] == 0)) e.* |= @as(u16, 1) << @intCast(v);
+    };
+    var known: [65536 / 64]u64 = @splat(0); // pairs of bytes that show the same
+    const rb = a.fmt.rowBytes();
+    const rest = @as(usize, a.fmt.w) * d % 8;
+    for (0..a.fmt.h) |y| for (a.data[y * rb ..][0..rb], b.data[y * rb ..][0..rb], 1..) |x, z, n| {
+        const k = @as(usize, x) << 8 | z;
+        if (known[k / 64] >> @intCast(k % 64) & 1 != 0) continue;
+        const used = if (n == rb and rest > 0) rest else 8;
+        var i: usize = 0;
+        while (i < used) : (i += d) {
+            const sh: u3 = @intCast(8 - d - i);
+            if (equal[x >> sh & top] >> @intCast(z >> sh & top) & 1 == 0) return false;
+        }
+        if (used == 8) known[k / 64] |= @as(u64, 1) << @intCast(k % 64);
+    };
     return true;
 }
 

@@ -2,6 +2,7 @@
 const std = @import("std");
 const Allocator = std.mem.Allocator;
 const par = @import("par.zig");
+const fl = @import("fl.zig");
 const Rgba = @import("reduce.zig").Rgba;
 
 /// Luma, two chroma differences and opacity, weighted so that Euclidean distance approximates
@@ -155,14 +156,16 @@ pub const Palette = struct {
     /// Coordinates by component, padded with far-away points.
     c: [4][256]f32 align(32),
     n: usize,
-    /// Entries stay near luma order for the search; the image refers to them by code.
+    /// Entries stay near their order along `axis` for the search; the image refers to them by code.
     code: [256]u8,
     slot: [256]u8,
-    /// Entries roughly ascend by their first component. `below[b]` is its maximum in all blocks before
-    /// `b`, `above[b]` its minimum from block `b` on, which lets a search stop early.
+    /// Unit vector of the direction in which the entries differ most. Entries roughly ascend along it.
+    /// `below[b]` is the maximum in all blocks before `b`, `above[b]` the minimum from block `b` on,
+    /// which lets a search stop early.
+    axis: Point,
     below: [256 / N + 1]f32,
     above: [256 / N + 1]f32,
-    /// Block where that search starts, by the first component / 2.
+    /// Block where that search starts, by the position along the axis / 2.
     near: [160]u8,
     /// By slot, like the coordinates.
     rgba: [256]Rgba,
@@ -190,28 +193,64 @@ pub const Palette = struct {
             }
         }.f);
         for (p.rgba[0..n], q[0..n]) |c, *o| o.* = s.from(c);
-        inline for (0..4) |c| for (0..256) |i| {
-            p.c[c][i] = if (i < n) q[i][c] else 1e6;
-        };
         p.n = n;
+        p.axis = principal(q[0..n]);
+        // The codes keep that order; the slots follow the axis.
+        var order: [256]struct { f32, u8 } = undefined;
+        for (q[0..n], order[0..n], 0..) |v, *o, i| o.* = .{ p.along(v), @intCast(i) };
+        std.mem.sort(@TypeOf(order[0]), order[0..n], {}, struct {
+            fn f(_: void, a: @TypeOf(order[0]), b: @TypeOf(order[0])) bool {
+                return a[0] < b[0];
+            }
+        }.f);
+        const colors = p.rgba;
         for (0..256) |i| {
-            p.code[i] = @intCast(i);
-            p.slot[i] = @intCast(i);
+            const from: usize = if (i < n) order[i][1] else i;
+            p.code[i] = @intCast(from);
+            p.slot[from] = @intCast(i);
+            if (i < n) p.rgba[i] = colors[from];
+            inline for (0..4) |c| p.c[c][i] = if (i < n) q[from][c] else 1e6;
         }
         p.arrange();
+    }
+
+    inline fn along(p: *const Palette, q: Point) f32 {
+        return @reduce(.Add, q * p.axis);
+    }
+
+    fn principal(q: []const Point) Point {
+        var mean: Point = @splat(0);
+        for (q) |v| mean += v;
+        mean /= @splat(@floatFromInt(@max(q.len, 1)));
+        var cov: [4]Point = @splat(@splat(0));
+        for (q) |v| {
+            const d = v - mean;
+            inline for (0..4) |i| cov[i] += d * @as(Point, @splat(d[i]));
+        }
+        var axis: Point = .{ 1, 0.01, 0.01, 0.01 };
+        for (0..12) |_| {
+            var v: Point = @splat(0);
+            inline for (0..4) |i| v += cov[i] * @as(Point, @splat(axis[i]));
+            const len = @sqrt(@reduce(.Add, v * v));
+            if (len < 1e-6) return .{ 1, 0, 0, 0 };
+            axis = v / @as(Point, @splat(len));
+        }
+        return if (axis[0] < 0) -axis else axis;
     }
 
     /// Make sure that there is an entry of this kind, at the expense of the most similar one if there are
     /// `most` already.
     fn provide(p: *Palette, s: *const Space, kind: Kind, most: usize) void {
         var alike: usize = 0;
-        for (p.rgba[0..p.n], 0..) |c, i| {
+        for (p.slot[0..p.n], 0..) |s_i, i| {
+            const c = p.rgba[s_i];
+            const o = p.rgba[p.slot[alike]];
             if (Kind.of(c[3]) == kind) return;
-            if (if (kind == .clear) c[3] < p.rgba[alike][3] else c[3] > p.rgba[alike][3]) alike = i;
+            if (if (kind == .clear) c[3] < o[3] else c[3] > o[3]) alike = i;
         }
         var pts: [256]Point = undefined;
-        for (0..p.n) |i| pts[i] = p.at(i);
-        var v = p.at(alike);
+        for (0..p.n) |i| pts[i] = p.at(p.slot[i]);
+        var v = pts[alike];
         if (kind == .clear) v = @splat(0) else v[3] = s.wa * 255;
         const n = @min(p.n + 1, most);
         pts[if (n > p.n) p.n else alike] = v;
@@ -256,7 +295,7 @@ pub const Palette = struct {
         var rank: [256]struct { u8, u8 } = undefined;
         const free: [256]f32 = @splat(0);
         for (rank[0..p.n], 0..) |*r, i| {
-            const near, _ = old.cheapest(p.at(i), 0, &free, 0, std.math.inf(f32));
+            const near, _ = old.cheapest(p.at(p.slot[i]), 0, &free, 0, std.math.inf(f32));
             r.* = .{ old.code[near], @intCast(i) };
         }
         std.mem.sort(@TypeOf(rank[0]), rank[0..p.n], {}, struct {
@@ -265,7 +304,7 @@ pub const Palette = struct {
             }
         }.f);
         var order: [256]u8 = undefined;
-        for (rank[0..p.n], order[0..p.n]) |r, *o| o.* = r[1];
+        for (rank[0..p.n], order[0..p.n]) |r, *o| o.* = p.slot[r[1]];
         p.recode(order[0..p.n]);
     }
 
@@ -281,12 +320,14 @@ pub const Palette = struct {
         const blocks = (p.n + N - 1) / N;
         p.below[0] = -std.math.inf(f32);
         p.above[blocks] = std.math.inf(f32);
-        for (0..blocks) |b| p.below[b + 1] = @max(p.below[b], std.mem.max(f32, p.c[0][b * N .. @min((b + 1) * N, p.n)]));
+        var pos: [256]f32 = undefined;
+        for (pos[0..p.n], 0..) |*o, i| o.* = p.along(p.at(i));
+        for (0..blocks) |b| p.below[b + 1] = @max(p.below[b], std.mem.max(f32, pos[b * N .. @min((b + 1) * N, p.n)]));
         var b = blocks;
-        while (b > 0) : (b -= 1) p.above[b - 1] = @min(p.above[b], std.mem.min(f32, p.c[0][(b - 1) * N .. @min(b * N, p.n)]));
+        while (b > 0) : (b -= 1) p.above[b - 1] = @min(p.above[b], std.mem.min(f32, pos[(b - 1) * N .. @min(b * N, p.n)]));
         var i: usize = 0;
         for (&p.near, 0..) |*o, y| {
-            while (i + 1 < p.n and p.c[0][i] < level(y)) i += 1;
+            while (i + 1 < p.n and pos[i] < level(y)) i += 1;
             o.* = @intCast(i / N);
         }
     }
@@ -302,7 +343,8 @@ pub const Palette = struct {
     /// The slot with the lowest distance + `rate` * price of its code, and that cost, provided that it
     /// is below `limit`. No price is below `least`.
     pub inline fn cheapest(p: *const Palette, q: Point, rate: f32, prices: [*]const f32, least: f32, limit: f32) struct { usize, f32 } {
-        var lo: usize = p.near[@intFromFloat(std.math.clamp(q[0] / 2 + 80, 0, 159))];
+        const y = p.along(q);
+        var lo: usize = p.near[@intFromFloat(fl.clamp(y / 2 + 80, 0, 159))];
         var hi = lo; // blocks lo..hi are done
         var low: V = @splat(std.math.inf(f32));
         var where: @Vector(N, u32) = @splat(0);
@@ -328,12 +370,12 @@ pub const Palette = struct {
             const less = d < low;
             low = @select(f32, less, d, low);
             where = @select(u32, less, @as(@Vector(N, u32), @splat(@intCast(i))), where);
-            bound = @reduce(.Min, low);
+            bound = fl.of(N, low);
             // Next: the nearer side, unless even its best possible cost is too high.
-            const gap = [2]f32{ @max(q[0] - p.below[lo], 0), @max(p.above[hi] - q[0], 0) }; // down, up
+            const gap = [2]f32{ fl.max(y - p.below[lo], 0), fl.max(p.above[hi] - y, 0) }; // down, up
             up = gap[1] <= gap[0];
-            const g = @min(gap[0], gap[1]);
-            if (!(g * g + floor < @min(bound, limit))) break;
+            const g = fl.min(gap[0], gap[1]);
+            if (!(g * g + floor < fl.min(bound, limit))) break;
         }
         const lane = @ctz(@as(u8, @bitCast(low == @as(V, @splat(bound)))));
         return .{ @as([N]u32, where)[lane] + lane, bound };
@@ -355,7 +397,8 @@ pub const Palette = struct {
                     a.* = .{ .sum = @splat(@splat(0)), .n = @splat(0), .top = @splat(0), .top_at = undefined, .clear = @splat(0), .solid = @splat(0) };
                     const m = c.col.p.len;
                     for (c.col.p[m * i / c.acc.len .. m * (i + 1) / c.acc.len], c.col.n[m * i / c.acc.len .. m * (i + 1) / c.acc.len], c.col.kind[m * i / c.acc.len .. m * (i + 1) / c.acc.len]) |q, w, kind| {
-                        const b, _ = c.p.cheapest(q, 1, c.price, 0, std.math.inf(f32));
+                        const slot, _ = c.p.cheapest(q, 1, c.price, 0, std.math.inf(f32));
+                        const b = c.p.code[slot];
                         a.sum[b] += q * @as(Point, @splat(w));
                         a.n[b] += w;
                         switch (kind) {
@@ -400,7 +443,7 @@ pub const Palette = struct {
                 var best: usize = 0;
                 var d: f32 = std.math.inf(f32);
                 for (old[0..n], 0..) |q, j| {
-                    const e = q - p.at(i);
+                    const e = q - p.at(p.slot[i]);
                     const v = @reduce(.Add, e * e);
                     if (v < d) {
                         d = v;

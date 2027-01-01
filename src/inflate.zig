@@ -182,6 +182,7 @@ pub fn stream(z: []const u8, first: [*]u8, total: usize, step: usize, sink: anyt
     if (z.len < 6 or z[0] & 15 != 8 or (@as(u32, z[0]) * 256 + z[1]) % 31 != 0 or z[1] & 32 != 0) return error.BadZlib;
     var r: Reader = .{ .d = z };
     var t: Tables = undefined;
+    t.fixed = false;
     while (!try oneBlock(&r, &t, &out)) {}
     if (out.n != out.left) return error.Truncated;
     sink.end(out.n);
@@ -200,6 +201,7 @@ pub fn part(z: []const u8, from: usize, to: ?usize, buf: []u8, have: usize, len:
     r.refill();
     r.drop(@intCast(from % 8));
     var t: Tables = undefined;
+    t.fixed = false;
     while (true) {
         const last = try oneBlock(&r, &t, &out);
         const at = (r.p + r.over) * 8 - r.n;
@@ -215,7 +217,12 @@ pub fn part(z: []const u8, from: usize, to: ?usize, buf: []u8, have: usize, len:
     if (out.n != out.left) return error.Truncated;
 }
 
-const Tables = struct { lit: LitTable, dist: DistTable };
+const Tables = struct {
+    lit: LitTable,
+    dist: DistTable,
+    /// The tables are those of the fixed code.
+    fixed: bool,
+};
 
 /// Decode the next block; returns whether it was the last one.
 fn oneBlock(r: *Reader, t: *Tables, out: anytype) Error!bool {
@@ -244,12 +251,15 @@ fn oneBlock(r: *Reader, t: *Tables, out: anytype) Error!bool {
             }
         },
         1 => {
-            var l: [288]u8 = @splat(8);
-            @memset(l[144..256], 9);
-            @memset(l[256..280], 7);
-            const d: [32]u8 = @splat(5);
-            try build(&l, lbits, false, &lt.t);
-            try build(&d, dbits, true, &dt.t);
+            if (!t.fixed) {
+                var l: [288]u8 = @splat(8);
+                @memset(l[144..256], 9);
+                @memset(l[256..280], 7);
+                const d: [32]u8 = @splat(5);
+                try build(&l, lbits, false, &lt.t);
+                try build(&d, dbits, true, &dt.t);
+                t.fixed = true;
+            }
             try huffBlock(r, lt, dt, out, false);
         },
         2 => {
@@ -282,6 +292,7 @@ fn oneBlock(r: *Reader, t: *Tables, out: anytype) Error!bool {
                 i += rep;
             }
             if (lens[256] == 0) return error.BadZlib;
+            t.fixed = false;
             try build(lens[0..hl], lbits, false, &lt.t);
             try build(lens[hl..][0..hd], dbits, true, &dt.t);
             try huffBlock(r, lt, dt, out, literary(lens[0..hl]));

@@ -358,6 +358,52 @@ test "extreme shapes, and noise between smooth parts" {
     }
 }
 
+test "few colours in every depth, with rubbish after the rows" {
+    var arena_state: std.heap.ArenaAllocator = .init(gpa);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    var random: std.Random.DefaultPrng = .init(7);
+    const r = random.random();
+    for (0..120) |round| {
+        defer _ = arena_state.reset(.retain_capacity);
+        const depth: u8 = ([_]u8{ 1, 2, 4, 8 })[round % 4];
+        const color: png.ColorType = if (round & 4 == 0) .gray else .indexed;
+        const fmt: png.Format = .{ .w = r.intRangeAtMost(u32, 1, 90), .h = r.intRangeAtMost(u32, 1, 60), .color = color, .depth = depth };
+        const top: u16 = (@as(u16, 1) << @intCast(depth)) - 1;
+        var used: [6]u8 = undefined;
+        for (&used) |*u| u.* = @intCast(r.uintAtMost(u16, top));
+        const some = r.intRangeAtMost(usize, 1, used.len);
+        const palette = try arena.alloc(Rgba, @as(usize, top) + 1);
+        for (palette) |*c| {
+            const g: u8 = r.uintAtMost(u8, 15) * 17;
+            c.* = if (round & 8 == 0) .{ g, g, g, 255 } else r.array(u8, 4);
+            if (round & 16 != 0) c[3] = if (r.boolean()) 0 else 255;
+        }
+        var im: Image = .{ .fmt = fmt, .data = try arena.alloc(u8, fmt.rowBytes() * fmt.h), .palette = if (color == .indexed) palette else &.{} };
+        if (color == .gray and round & 16 != 0) im.key = .{ used[0], 0, 0 };
+        r.bytes(im.data); // what stays of this are the unused bits
+        const per = 8 / depth;
+        for (0..fmt.h) |y| for (0..fmt.w) |x| {
+            const o = &im.data[y * fmt.rowBytes() + x / per];
+            const sh: u3 = @intCast(8 - depth - x % per * depth);
+            o.* = o.* & ~(@as(u8, @intCast(top)) << sh) | used[r.uintLessThan(usize, some)] << sh;
+        };
+        const file = try wrap(arena, &im);
+        for ([_]encode.Options{ .{ .level = 0 }, .{ .level = 1 }, .{ .level = 2 }, .{ .level = 3 }, .{ .level = 0, .alpha = true }, .{ .level = 2, .alpha = true }, .{ .level = 2, .colors = 256 }, .{ .level = 1, .lossy = 75 } }) |o| {
+            const out = try encode.optimize(gpa, file, o);
+            defer gpa.free(out);
+            const new = try decode(arena, out);
+            if (o.lossy != null) continue;
+            for (0..@as(usize, fmt.w) * fmt.h) |i| {
+                const a = wide(&im, i);
+                const b = wide(&new, i);
+                if ((o.alpha or o.colors != null) and a[3] == 0 and b[3] == 0) continue;
+                try std.testing.expectEqual(a, b);
+            }
+        }
+    }
+}
+
 /// Make the chunk checksums agree with the damage.
 fn fixChecksums(file: []u8) void {
     var at: usize = 8;

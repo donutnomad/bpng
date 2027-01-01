@@ -136,12 +136,219 @@ fn convert(arena: Allocator, im: Image, o: Options) ![]Image {
         if (r.fmt.depth == 16) return arena.dupe(Image, &.{r});
         return convert(arena, r, o);
     }
+    if (o.first and im.fmt.color.channels() == 1) if (try if (im.fmt.depth < 8) repack(arena, im, o) else recode(arena, im, o)) |r| return arena.dupe(Image, &.{r});
     const px = try toRgba(arena, im);
     if (o.alpha) for (px) |*p| if (p[3] == 0) {
         p.* = @splat(0);
     };
     const codes: ?[]const u8 = if (im.fmt.color.channels() == 1 and im.fmt.depth == 8) im.data else null;
     return fromRgba(arena, px, codes, im.fmt.w, im.fmt.h, o, if (im.fmt.color == .indexed) im.palette else &.{});
+}
+
+/// Colours that the samples of a gray or indexed image stand for.
+pub fn sampleColors(im: *const Image) [256]Rgba {
+    var lut: [256]Rgba = @splat(.{ 0, 0, 0, 255 });
+    const top = (@as(u32, 1) << @intCast(im.fmt.depth)) - 1;
+    if (im.fmt.color == .indexed) {
+        @memcpy(lut[0..im.palette.len], im.palette);
+    } else for (lut[0 .. top + 1], 0..) |*e, v| {
+        const g: u8 = @intCast(v * (255 / top));
+        e.* = .{ g, g, g, if (im.key != null and im.key.?[0] == v) 0 else 255 };
+    }
+    return lut;
+}
+
+/// What [`convert`] would put first for an image of less than 8 bits per pixel, without unpacking it:
+/// whole bytes are translated through a table. Null if the bit depth has to change or a colour key must
+/// be found.
+fn repack(arena: Allocator, im: Image, o: Options) !?Image {
+    const d: usize = im.fmt.depth;
+    const per = 8 / d;
+    const w: usize = im.fmt.w;
+    const rb = im.fmt.rowBytes();
+    const rest = w % per; // pixels in the last byte, if it is not full
+    const full = w / per;
+    const top = (@as(usize, 1) << @intCast(d)) - 1;
+    var lut = sampleColors(&im);
+    if (o.alpha) for (&lut) |*c| if (c[3] == 0) {
+        c.* = @splat(0);
+    };
+    const sample = struct {
+        inline fn at(b: usize, depth: usize, i: usize) usize {
+            return b >> @intCast(8 - depth - i * depth) & (@as(usize, 1) << @intCast(depth)) - 1;
+        }
+    };
+    var sets: [256]u16 = @splat(0);
+    for (&sets, 0..) |*m, b| for (0..per) |i| {
+        m.* |= @as(u16, 1) << @intCast(sample.at(b, d, i));
+    };
+    // Which samples occur, and the colours in order of appearance.
+    const all: u16 = @intCast((@as(u32, 1) << @intCast(top + 1)) - 1);
+    var seen: u16 = 0;
+    var t: Colors = .{};
+    var at: [16]u8 = @splat(0); // colour of each sample
+    rows: for (0..im.fmt.h) |y| {
+        const row = im.data[y * rb ..][0..rb];
+        var i: usize = 0;
+        while (i < rb) : (i += 1) {
+            // Look at many bytes at once as long as nothing new turns up.
+            if (i == full or sets[row[i]] & ~seen != 0) {
+                for (0..if (i == full) rest else per) |k| {
+                    const v = sample.at(row[i], d, k);
+                    if (seen >> @intCast(v) & 1 != 0) continue;
+                    seen |= @as(u16, 1) << @intCast(v);
+                    at[v] = @intCast(t.put(lut[v]).?);
+                }
+                if (seen == all) break :rows;
+            }
+        }
+    }
+    const look = traits(t.list[0..t.n]);
+    if (look.key == null and look.clear and o.alpha) return null;
+    var r = im;
+    r.key = null;
+    r.palette = &.{};
+    var to: [16]u8 = @splat(0); // new sample for each old one
+    const lo = if (look.gray and (look.solid or look.key != null)) grayDepth(t.list[0..t.n], look.key) else 8;
+    if (lo < 8) {
+        if (lo != d) return null;
+        const div: u8 = @intCast(255 / top);
+        r.fmt.color = .gray;
+        if (look.key) |k| r.key = .{ k[0] / div, 0, 0 };
+        for (0..top + 1) |v| to[v] = t.list[at[v]][0] / div;
+    } else {
+        if (d != @as(usize, if (t.n <= 2) 1 else if (t.n <= 4) 2 else 4)) return null;
+        r.fmt.color = .indexed;
+        var order: [16]u8 = undefined;
+        for (order[0..t.n], 0..) |*x, i| x.* = @intCast(i);
+        std.sort.block(u8, order[0..t.n], Order{ .t = &t, .by = .luma }, Order.less);
+        const pal = try arena.alloc(Rgba, t.n);
+        var index: [16]u8 = undefined;
+        for (order[0..t.n], pal, 0..) |c, *e, i| {
+            index[c] = @intCast(i);
+            e.* = t.list[c];
+        }
+        r.palette = pal;
+        for (0..top + 1) |v| to[v] = index[at[v]];
+    }
+    var table: [256]u8 = @splat(0);
+    var same = true;
+    for (&table, 0..) |*x, b| {
+        for (0..per) |i| {
+            const v = sample.at(b, d, i);
+            if (seen >> @intCast(v) & 1 != 0) x.* |= to[v] << @intCast(8 - d - i * d);
+        }
+    }
+    for (0..top + 1) |v| same = same and (seen >> @intCast(v) & 1 == 0 or to[v] == v);
+    if (same) return r; // the decoder has cleared unused bits
+    r.data = try arena.alloc(u8, im.data.len);
+    for (r.data, im.data) |*x, b| x.* = table[b];
+    if (rest > 0) {
+        const mask = @as(u8, 0xff) << @intCast(8 - rest * d);
+        for (0..im.fmt.h) |y| r.data[y * rb + rb - 1] &= mask;
+    }
+    return r;
+}
+
+/// The same for 8-bit images with one channel.
+fn recode(arena: Allocator, im: Image, o: Options) !?Image {
+    var lut = sampleColors(&im);
+    if (o.alpha) for (&lut) |*c| if (c[3] == 0) {
+        c.* = @splat(0);
+    };
+    var counts: [4][256]u32 = @splat(@splat(0));
+    var i: usize = 0;
+    while (i + 4 <= im.data.len) : (i += 4) inline for (0..4) |k| {
+        counts[k][im.data[i + k]] += 1;
+    };
+    while (i < im.data.len) : (i += 1) counts[0][im.data[i]] += 1;
+    var left: usize = 0;
+    for (0..256) |v| left += @intFromBool(counts[0][v] | counts[1][v] | counts[2][v] | counts[3][v] != 0);
+    // Colours in order of appearance.
+    const t = try arena.create(Colors);
+    t.* = .{};
+    var at: [256]u8 = @splat(0);
+    var seen: [256]bool = @splat(false);
+    i = 0;
+    while (left > 0) : (i += 1) {
+        const v = im.data[i];
+        if (seen[v]) continue;
+        seen[v] = true;
+        left -= 1;
+        at[v] = @intCast(t.put(lut[v]).?);
+    }
+    const look = traits(t.list[0..t.n]);
+    if (look.key == null and look.clear and o.alpha) return null;
+    var r = im;
+    r.key = null;
+    r.palette = &.{};
+    var to: [256]u8 = undefined;
+    const lo = if (look.gray and (look.solid or look.key != null) and t.n <= 16) grayDepth(t.list[0..t.n], look.key) else 8;
+    if (lo < 8) {
+        const div: u8 = @intCast(255 / ((@as(u32, 1) << @intCast(lo)) - 1));
+        r.fmt.color = .gray;
+        r.fmt.depth = lo;
+        if (look.key) |k| r.key = .{ k[0] / div, 0, 0 };
+        for (&to, at) |*x, c| x.* = t.list[c][0] / div;
+    } else {
+        r.fmt.color = .indexed;
+        r.fmt.depth = if (t.n <= 2) 1 else if (t.n <= 4) 2 else if (t.n <= 16) 4 else 8;
+        var order: [256]u8 = undefined;
+        for (order[0..t.n], 0..) |*x, k| x.* = @intCast(k);
+        std.sort.block(u8, order[0..t.n], Order{ .t = t, .by = .luma }, Order.less);
+        const pal = try arena.alloc(Rgba, t.n);
+        var index: [256]u8 = undefined;
+        for (order[0..t.n], pal, 0..) |c, *e, k| {
+            index[c] = @intCast(k);
+            e.* = t.list[c];
+        }
+        r.palette = pal;
+        for (&to, at) |*x, c| x.* = index[c];
+    }
+    var same = r.fmt.depth == 8;
+    for (to, seen, 0..) |x, s, v| same = same and (!s or x == v);
+    if (same) return r;
+    const v = try arena.alloc(u8, im.data.len);
+    for (v, im.data) |*x, b| x.* = to[b];
+    r.data = if (r.fmt.depth < 8) try pack(arena, v, im.fmt.w, im.fmt.h, r.fmt.depth) else v;
+    return r;
+}
+
+const Traits = struct {
+    gray: bool,
+    solid: bool,
+    /// Transparency is all or nothing, and there is just one transparent colour or `key` is null.
+    clear: bool,
+    /// The transparent colour, if no opaque pixel has it.
+    key: ?Rgba,
+};
+
+fn traits(colors: []const Rgba) Traits {
+    var or_diff: u8 = 0; // r^g | r^b over all colours
+    var min_a: u8 = 255;
+    var mid_a = false;
+    var clear: ?Rgba = null; // the only transparent colour
+    var clears = true; // ... if there is just one
+    for (colors) |p| {
+        or_diff |= (p[0] ^ p[1]) | (p[0] ^ p[2]);
+        min_a = @min(min_a, p[3]);
+        if (p[3] != 255) {
+            if (p[3] == 0) {
+                if (clear) |c| clears = clears and @as(u32, @bitCast(c)) == @as(u32, @bitCast(p)) else clear = p;
+            } else mid_a = true;
+        }
+    }
+    // Colour key: usable when transparency is all-or-nothing and its colour is not used opaquely.
+    var r: Traits = .{ .gray = or_diff == 0, .solid = min_a == 255, .clear = min_a != 255 and !mid_a and clears, .key = null };
+    if (r.clear) {
+        const c = clear.?;
+        r.key = c;
+        for (colors) |p| if (p[3] == 255 and p[0] == c[0] and p[1] == c[1] and p[2] == c[2]) {
+            r.key = null;
+            break;
+        };
+    }
+    return r;
 }
 
 /// 16-bit images: drop to 8 bits when lossless, otherwise remove redundant channels.
@@ -215,25 +422,27 @@ pub fn toRgba(arena: Allocator, im: Image) ![]Rgba {
             p.* = .{ d[2 * i], d[2 * i], d[2 * i], d[2 * i + 1] };
         },
         .gray, .indexed => {
-            var lut: [256]Rgba = @splat(.{ 0, 0, 0, 255 });
-            const depth: u4 = @intCast(im.fmt.depth);
-            const top = (@as(u32, 1) << depth) - 1;
-            if (im.fmt.color == .indexed) {
-                @memcpy(lut[0..im.palette.len], im.palette);
-            } else for (lut[0 .. top + 1], 0..) |*e, v| {
-                const g: u8 = @intCast(v * (255 / top));
-                e.* = .{ g, g, g, if (im.key != null and im.key.?[0] == v) 0 else 255 };
-            }
+            const lut = sampleColors(&im);
             const rb = im.fmt.rowBytes();
-            for (0..h) |y| {
-                const row = d[y * rb ..][0..rb];
-                const out = px[y * w ..][0..w];
-                if (depth == 8) {
-                    for (out, row) |*p, v| p.* = lut[v];
-                } else for (out, 0..) |*p, x| {
-                    const sh: u3 = @intCast(8 - depth - x * depth % 8);
-                    p.* = lut[(row[x * depth / 8] >> sh) & top];
-                }
+            switch (im.fmt.depth) {
+                inline 1, 2, 4 => |depth| {
+                    // Whole bytes at a time.
+                    const per = 8 / depth;
+                    const table = try arena.create([256][per]Rgba);
+                    for (table, 0..) |*e, b| for (e, 0..) |*p, i| {
+                        p.* = lut[b >> @intCast(8 - depth - i * depth) & ((1 << depth) - 1)];
+                    };
+                    for (0..h) |y| {
+                        const row = d[y * rb ..][0..rb];
+                        const out = px[y * w ..][0..w];
+                        for (row[0 .. w / per], 0..) |b, i| out[i * per ..][0..per].* = table[b];
+                        const rest = w % per;
+                        if (rest > 0) @memcpy(out[w - rest ..], table[row[rb - 1]][0..rest]);
+                    }
+                },
+                else => for (px, d[0 .. w * h]) |*p, v| {
+                    p.* = lut[v];
+                },
             }
         },
     }
@@ -280,56 +489,54 @@ pub fn fromRgba(arena: Allocator, px: []const Rgba, codes: ?[]const u8, w: u32, 
         for (idx) |i| t.count[i] += 1;
         break :blk true;
     } else blk: {
-        var last: Rgba = .{ px[0][0] ^ 1, 0, 0, 0 };
-        var li: usize = 0;
-        break :blk for (px, idx) |p, *q| {
-            if (@as(u32, @bitCast(p)) != @as(u32, @bitCast(last))) {
-                li = t.put(p) orelse break false;
-                last = p;
-            }
-            q.* = @intCast(li);
-            t.count[li] += 1;
+        const n = 16;
+        const V = @Vector(n, u32);
+        var i: usize = 0;
+        break :blk while (i < px.len) {
+            const p = px[i];
+            const li = t.put(p) orelse break false;
+            const from = i;
+            // Runs of one colour are common where there are few.
+            const all: V = @splat(@bitCast(p));
+            while (i + n <= px.len) : (i += n) {
+                const eq = @as(V, @bitCast(px[i..][0..n].*)) == all;
+                idx[i..][0..n].* = @splat(@intCast(li));
+                if (!@reduce(.And, eq)) {
+                    i += @ctz(~@as(u16, @bitCast(eq)));
+                    break;
+                }
+            } else while (i < px.len and @as(u32, @bitCast(px[i])) == @as(u32, @bitCast(p))) : (i += 1) idx[i] = @intCast(li);
+            t.count[li] += @intCast(i - from);
         } else true;
     };
 
-    var or_diff: u8 = 0; // r^g | r^b over all colours
-    var min_a: u8 = 255;
-    var mid_a = false;
-    var clear: ?Rgba = null; // the only transparent colour
-    var clears = true; // ... if there is just one
-    const colors = if (few) t.list[0..t.n] else px;
-    for (colors) |p| {
-        or_diff |= (p[0] ^ p[1]) | (p[0] ^ p[2]);
-        min_a = @min(min_a, p[3]);
-        if (p[3] != 255) {
-            if (p[3] == 0) {
-                if (clear) |c| clears = clears and @as(u32, @bitCast(c)) == @as(u32, @bitCast(p)) else clear = p;
-            } else mid_a = true;
-        }
-    }
-    const gray = or_diff == 0;
-    const solid = min_a == 255;
-
-    // Colour key: usable when transparency is all-or-nothing and its colour is not used opaquely.
-    var key: ?Rgba = null;
-    if (!solid and !mid_a and clears) {
-        const c = clear.?;
-        key = c;
-        for (colors) |p| if (p[3] == 255 and p[0] == c[0] and p[1] == c[1] and p[2] == c[2]) {
-            key = null;
-            break;
-        };
-        if (key == null and o.alpha) key = unusedColor(px, gray);
-    }
+    const look = traits(if (few) t.list[0..t.n] else px);
+    const gray = look.gray;
+    const solid = look.solid;
+    const key = if (look.key == null and look.clear and o.alpha) unusedColor(px, gray) else look.key;
 
     // Indexed first: when it applies it usually wins.
-    if (few) try indexed(arena, &out, t, idx, w, h, o, orig);
-    if (few and o.first and !(gray and t.n <= 16)) return out.items; // nothing goes in front of it
-
     const with_a = !solid and key == null;
+    const lo = if (few and gray and !with_a and t.n <= 16) grayDepth(t.list[0..t.n], key) else 8;
+    if (few and !(o.first and lo < 8)) try indexed(arena, &out, t, idx, w, h, o, orig);
+    if (few and o.first and lo == 8) return out.items; // nothing goes in front of it
+
     const color: png.ColorType = if (gray) (if (with_a) .gray_alpha else .gray) else (if (with_a) .rgba else .rgb);
     var im: Image = .{ .fmt = .{ .w = w, .h = h, .color = color, .depth = 8 }, .data = undefined };
     if (key) |k| im.key = if (gray) .{ k[0], 0, 0 } else .{ k[0], k[1], k[2] };
+    if (lo < 8) {
+        const div: u8 = @intCast(255 / ((@as(u32, 1) << @intCast(lo)) - 1));
+        var map: [256]u8 = undefined;
+        for (t.list[0..t.n], map[0..t.n]) |c, *x| x.* = (if (c[3] == 0) key.?[0] else c[0]) / div;
+        const v = try arena.alloc(u8, px.len);
+        for (idx, v) |x, *q| q.* = map[x];
+        var pk = im;
+        pk.fmt.depth = lo;
+        if (pk.key) |*k| k[0] /= div;
+        pk.data = try pack(arena, v, w, h, lo);
+        try out.insert(arena, 0, pk);
+        if (o.first) return out.items;
+    }
     const n = color.channels();
     im.data = try arena.alloc(u8, px.len * n);
     switch (color) {
@@ -347,19 +554,6 @@ pub fn fromRgba(arena: Allocator, px: []const Rgba, codes: ?[]const u8, w: u32, 
     if (o.alpha) if (key) |k| for (px, 0..) |p, i| if (p[3] == 0) {
         @memcpy(im.data[i * n ..][0..n], k[0..n]);
     };
-    if (color == .gray and t.n <= 16 and few) {
-        const lo = grayDepth(im.data);
-        if (lo < 8) {
-            const div: u8 = @intCast(255 / ((@as(u32, 1) << @intCast(lo)) - 1));
-            const v = try arena.alloc(u8, px.len);
-            for (im.data, v) |x, *q| q.* = x / div;
-            var pk = im;
-            pk.fmt.depth = lo;
-            if (pk.key) |*k| k[0] /= div;
-            pk.data = try pack(arena, v, w, h, lo);
-            try out.insert(arena, 0, pk);
-        }
-    }
     try out.append(arena, im);
     return out.items;
 }
@@ -394,9 +588,11 @@ pub fn express(arena: Allocator, px: []const Rgba, w: u32, h: u32, like: *const 
     return im;
 }
 
-fn grayDepth(samples: []const u8) u8 {
+/// The lowest depth that can hold these shades of gray, with `key` in place of the transparent ones.
+fn grayDepth(colors: []const Rgba, key: ?Rgba) u8 {
     var r: u8 = 1;
-    for (samples) |v| {
+    for (colors) |c| {
+        const v = if (c[3] == 0 and key != null) key.?[0] else c[0];
         if (r < 2 and v != 0 and v != 255) r = 2;
         if (r < 4 and v % 85 != 0) r = 4;
         if (v % 17 != 0) return 8;
@@ -436,10 +632,29 @@ fn pack(arena: Allocator, v: []const u8, w: u32, h: u32, depth: u8) ![]u8 {
     if (depth == 8) return arena.dupe(u8, v);
     const rb = (@as(usize, w) * depth + 7) / 8;
     const out = try arena.alloc(u8, rb * h);
-    @memset(out, 0);
-    for (0..h) |y| for (v[y * w ..][0..w], 0..) |x, i| {
-        out[y * rb + i * depth / 8] |= x << @intCast(8 - depth - i * depth % 8);
-    };
+    switch (depth) {
+        inline 1, 2, 4 => |d| {
+            const per = 8 / d;
+            const W = @Int(.unsigned, 8 * per);
+            // Moves sample i from byte i to its place in the topmost byte.
+            const gather: W = comptime blk: {
+                var m: W = 0;
+                for (0..per) |i| m |= @as(W, 1) << @intCast((8 * per - d * (i + 1)) - 8 * i);
+                break :blk m;
+            };
+            for (0..h) |y| {
+                const in = v[y * w ..][0..w];
+                const o = out[y * rb ..][0..rb];
+                for (o[0 .. w / per], 0..) |*x, i| x.* = @intCast(std.mem.readInt(W, in[i * per ..][0..per], .little) *% gather >> (8 * per - 8));
+                if (w % per > 0) {
+                    var x: u8 = 0;
+                    for (in[w / per * per ..], 0..) |s, i| x |= s << @intCast(8 - d - i * d);
+                    o[rb - 1] = x;
+                }
+            }
+        },
+        else => unreachable,
+    }
     return out;
 }
 

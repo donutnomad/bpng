@@ -165,6 +165,7 @@ pub fn decodePixels(arena: Allocator, fmt: Format, interlaced: bool, z: []const 
     if (!interlaced and size >= Stages.small) {
         var s: Stages = try .init(arena, z, fmt, filters);
         try s.run(Alone{}, 0);
+        clearUnused(fmt, s.out);
         return s.out;
     }
     const raw = try arena.alloc(u8, expect + inflate.slack);
@@ -174,6 +175,7 @@ pub fn decodePixels(arena: Allocator, fmt: Format, interlaced: bool, z: []const 
             f.* = raw[y * (rb + 1)];
         };
         try unfilter(arena, raw, raw, fmt);
+        clearUnused(fmt, raw[0 .. rb * h]);
         return raw[0 .. rb * h];
     }
     const out = try arena.alloc(u8, rb * h);
@@ -428,6 +430,15 @@ pub fn readColors(arena: Allocator, f: *const File, im: *Image) Error!void {
     }
 }
 
+/// Bits after the last pixel of a row may have any value; nothing else should have to care.
+fn clearUnused(fmt: Format, data: []u8) void {
+    const used = fmt.w * fmt.bitsPerPixel() % 8;
+    if (used == 0) return;
+    const rb = fmt.rowBytes();
+    var i = rb - 1;
+    while (i < data.len) : (i += rb) data[i] &= @as(u8, 0xff) << @intCast(8 - used);
+}
+
 /// Decode the default image completely.
 pub fn decode(arena: Allocator, f: *const File) Error!Image {
     const filters = if (f.interlaced) null else try arena.alloc(u8, f.fmt.h);
@@ -449,6 +460,7 @@ pub fn decodeWith(arena: Allocator, f: *const File, follower: anytype) Error!Ima
     var im: Image = .{ .fmt = f.fmt, .data = s.out, .filters = filters };
     try readColors(arena, f, &im);
     try s.run(follower, try follower.begin(&im));
+    clearUnused(f.fmt, im.data); // below 8 bits nobody has started on the rows yet
     return im;
 }
 

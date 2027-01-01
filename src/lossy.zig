@@ -10,11 +10,13 @@ const Allocator = std.mem.Allocator;
 const png = @import("png.zig");
 const reduce = @import("reduce.zig");
 const search = @import("search.zig");
+const filter = @import("filter.zig");
 const fast = @import("fast.zig");
 const ssim2 = @import("ssim2.zig");
 const quant = @import("quant.zig");
 const df = @import("deflate.zig");
 const par = @import("par.zig");
+const fl = @import("fl.zig");
 const Image = png.Image;
 const Rgba = reduce.Rgba;
 const Point = quant.Point;
@@ -499,7 +501,10 @@ const IndexRows = struct {
         z.lit[x] = @intFromBool(literal);
         z.run_len = if (x > 0 and z.res[x - 1] == z.res[x]) z.run_len + 1 else 0;
         z.live.advance(z.res, x, 1);
-        const e = @min(@max(t - o.pal.at(o.pal.slot[pick]), -limit), limit) * @as(Point, @splat(o.pass_on[at]));
+        var e = fl.min(fl.max(t - o.pal.at(o.pal.slot[pick]), -limit), limit) * @as(Point, @splat(o.pass_on[at]));
+        // Where a component is zero, errors fade away until they are denormal, and those take Intel
+        // processors over a hundred cycles each.
+        e = @select(f32, @abs(e) < @as(Point, @splat(1e-20)), @as(Point, @splat(0)), e);
         z.carry = e * @as(Point, @splat(spread[0]));
         z.err_out[x] += e * @as(Point, @splat(spread[1]));
         z.err_out[x + 1] += e * @as(Point, @splat(spread[2]));
@@ -515,7 +520,15 @@ fn index(gpa: Allocator, arena: Allocator, s: *const quant.Space, want: []const 
         for (&v, 0..) |*o, i| o.* = @min(1 + 1.5 * @log2(1 + @as(f32, @floatFromInt(@min(i, 256 - i)))), flat);
         for (st.prices) |*p| p.set(&v);
     }
-    const passes: usize = if (st.fresh or st.renumber or st.survey) 2 else 1;
+    const scouted = st.fresh;
+    if (scouted) {
+        try scout(gpa, s, want, mask, w, h, st);
+        st.fresh = false;
+        st.renumber = false;
+        st.survey = false;
+        st.fitted = null;
+    }
+    const passes: usize = if (scouted) scout_passes else if (st.renumber or st.survey) 2 else 1;
     if (!st.fresh and !st.renumber) if (st.fitted) |p| {
         st.pal = p;
     };
@@ -543,8 +556,76 @@ fn index(gpa: Allocator, arena: Allocator, s: *const quant.Space, want: []const 
     }
     st.fitted = st.pal;
     refit(&st.fitted.?, out.data, s, want, mask);
+    st.fresh = false;
+    st.survey = false;
+    st.renumber = false;
     return out;
 }
+
+/// What the first attempt needs to know, from every pixel's nearest palette entry: an order of the codes,
+/// prices, promising filters and better colours.
+fn scout(gpa: Allocator, s: *const quant.Space, want: []const Point, mask: []const f32, w: usize, h: usize, st: *State) !void {
+    const map = try gpa.alloc(u8, w * h);
+    defer gpa.free(map);
+    const Ctx = struct { pal: *const quant.Palette, want: []const Point, map: []u8, n: usize };
+    const parts = @max(w * h >> 16, 1);
+    try par.each(parts, Ctx{ .pal = &st.pal, .want = want, .map = map, .n = parts }, struct {
+        fn f(c: Ctx, i: usize) anyerror!void {
+            const free: [256]f32 = @splat(0);
+            const a = c.want.len * i / c.n;
+            const b = c.want.len * (i + 1) / c.n;
+            var last: Point = @splat(1e9);
+            var code: u8 = 0;
+            for (c.want[a..b], c.map[a..b]) |q, *o| {
+                if (@reduce(.Or, q != last)) {
+                    code = c.pal.code[c.pal.cheapest(q, 0, &free, 0, std.math.inf(f32))[0]];
+                    last = q;
+                }
+                o.* = code;
+            }
+        }
+    }.f);
+    var order: [256]u8 = undefined;
+    reduce.chainOrder(st.pal.n, map, w, &order);
+    var code: [256]u8 = undefined;
+    var slots: [256]u8 = undefined;
+    for (order[0..st.pal.n], slots[0..st.pal.n], 0..) |c, *o, i| {
+        code[c] = @intCast(i);
+        o.* = st.pal.slot[c];
+    }
+    st.pal.recode(slots[0..st.pal.n]);
+    for (map) |*i| i.* = code[i.*];
+    const res = try gpa.alloc(u8, 5 * w);
+    defer gpa.free(res);
+    const zero = try gpa.alloc(u8, w);
+    defer gpa.free(zero);
+    @memset(zero, 0);
+    const per = bandRows(w + 1, h);
+    for (st.prices, 0..) |*p, b| for (0..2) |_| {
+        var hist: [256]f32 = @splat(0);
+        for (b * per..@min((b + 1) * per, h)) |y| {
+            var costs: [5]f32 = undefined;
+            var low: usize = 0;
+            for (&costs, 0..) |*c, f| {
+                const o = res[f * w ..][0..w];
+                filter.row(@intCast(f), map[y * w ..][0..w], if (y > 0) map[(y - 1) * w ..][0..w] else zero, 1, o);
+                c.* = 0;
+                // A residual like the one before or above probably continues a match.
+                var before: u8 = 1;
+                for (o) |v| {
+                    c.* += if (v == before) 0.5 * p.at(v) else p.at(v);
+                    before = v;
+                }
+                if (c.* < costs[low]) low = f;
+            }
+            st.picks[y] = favourites(costs);
+            for (res[low * w ..][0..w]) |v| hist[v] += 1;
+        }
+        p.learn(&hist, 1);
+    };
+    refit(&st.pal, map, s, want, mask);
+}
+const scout_passes = 1;
 
 /// Move every palette entry to the mean of the pixels that use it (the order stays).
 fn refit(pal: *quant.Palette, idx: []const u8, s: *const quant.Space, want: []const Point, mask: []const f32) void {
@@ -645,7 +726,7 @@ fn DirectRows(comptime n: usize) type {
                         best += o.lambda * in.prices.at(pick[c]);
                     } else {
                         // Worth trying: the exact value, the multiples of the step around it, and zero.
-                        const want = std.math.clamp(@round(t[c] - p), -p, 255 - p);
+                        const want = fl.clamp(fl.round(t[c] - p), -p, 255 - p);
                         const below = @floor(want * o.inverse) * o.step;
                         const tries = @Vector(4, f32){ 0, below, below + o.step, want };
                         const v = tries + @as(@Vector(4, f32), @splat(p));
@@ -654,7 +735,7 @@ fn DirectRows(comptime n: usize) type {
                         const bits: @Vector(4, f32) = .{ in.prices.at(at[0]), in.prices.at(at[1]), in.prices.at(at[2]), in.prices.at(at[3]) };
                         var j = e * e * @as(@Vector(4, f32), @splat(wt[c])) + bits * @as(@Vector(4, f32), @splat(o.lambda));
                         j = @select(f32, (v >= @as(@Vector(4, f32), @splat(0))) & (v <= @as(@Vector(4, f32), @splat(255))), j, @as(@Vector(4, f32), @splat(1e30)));
-                        const m = @reduce(.Min, j);
+                        const m = fl.of(4, j);
                         pick[c] = at[@ctz(@as(u4, @bitCast(j == @as(@Vector(4, f32), @splat(m)))))];
                         best += m;
                     }
@@ -700,7 +781,7 @@ fn DirectRows(comptime n: usize) type {
                     rec[i + c] = @intCast(v);
                     res[i + c] = @truncate(@as(u32, @bitCast(pick[c])));
                     lit[i + c] = @intFromBool(literal);
-                    const e = if (wt[c] == 0) 0 else std.math.clamp(t[c] - @as(f32, @floatFromInt(v)), -limit, limit) * pass_on[x];
+                    const e = if (wt[c] == 0) 0 else fl.clamp(t[c] - @as(f32, @floatFromInt(v)), -limit, limit) * pass_on[x];
                     carry[c] = e * spread[0];
                     err_out[i + c] += e * spread[1];
                     err_out[n + i + c] += e * spread[2];
@@ -882,13 +963,13 @@ const Job = struct {
         const idx = try a.alloc(u8, j.px.len);
         const Memo = struct { c: Rgba, i: u8 };
         var memo: [1 << 12]Memo = @splat(.{ .c = .{ 0, 0, 0, 1 }, .i = 0 });
-        for (&memo) |*m| m.i = @intCast(pal.cheapest(look.space.from(m.c), 0, &free, 0, std.math.inf(f32))[0]);
+        for (&memo) |*m| m.i = pal.code[pal.cheapest(look.space.from(m.c), 0, &free, 0, std.math.inf(f32))[0]];
         for (idx, j.px, look.want) |*o, c, q| {
             const m = &memo[(@as(u32, @bitCast(c)) *% 0x9e3779b1) >> 20];
             if (!std.mem.eql(u8, &m.c, &c)) {
-                m.* = .{ .c = c, .i = @intCast(pal.cheapest(q, 0, &free, 0, std.math.inf(f32))[0]) };
+                m.* = .{ .c = c, .i = pal.code[pal.cheapest(q, 0, &free, 0, std.math.inf(f32))[0]] };
                 const kind = look.space.kind(q);
-                if (kind != .translucent and pal.at(m.i)[3] != q[3]) m.i = @intCast(pal.nearest(q, kind));
+                if (kind != .translucent and pal.at(pal.slot[m.i])[3] != q[3]) m.i = @intCast(pal.nearest(q, kind));
             }
             o.* = m.i;
         }
@@ -1250,7 +1331,7 @@ pub fn recolor(gpa: Allocator, arena: Allocator, source: Image, most: usize, lev
     var arenas: [2]std.heap.ArenaAllocator = .{ .init(gpa), .init(gpa) };
     defer for (&arenas) |*a| a.deinit();
     var out: Coded = undefined;
-    for (0..if (level < 2) 1 else 3) |i| {
+    for (0..if (level < 3) 1 else 3) |i| {
         const a = &arenas[i % 2];
         _ = a.reset(.retain_capacity);
         out = try index(gpa, a.allocator(), look.space, look.want, look.pass_on, look.mask, w, h, &st, lambda);
@@ -1286,6 +1367,8 @@ pub fn approximate(gpa: Allocator, arena: Allocator, source: Image, target: f64,
     if (@min(source.fmt.w, source.fmt.h) < ssim2.least_side) return null;
     const plain8 = try lean(arena, source);
     const px = plain8.px;
+    // Nothing can be left out of so few colours, and exact compression finds all there is.
+    if (try few(gpa, px, 4)) return null;
     const im = plain8.im;
     const w: usize = im.fmt.w;
     const h: usize = im.fmt.h;

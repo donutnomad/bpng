@@ -45,6 +45,9 @@ const Level = struct {
     measure: bool = true,
     /// Candidates that get a real DEFLATE pass.
     keep: usize,
+    /// How many of those have their filters refined, chosen by a quick `trial`, and how the `first` round
+    /// goes. Only the best of them gets further rounds: by then the order hardly changes any more.
+    race: ?struct { n: usize, trial: df.Options, first: search.Refine } = null,
     /// Price-guided filter rounds; without any, the best estimate goes straight to the final pass.
     rounds: u32,
     refine: search.Refine = .{},
@@ -69,6 +72,7 @@ fn level(n: u8, raw: usize) Level {
         .final = .{ .depth = if (n < 2) 48 else 100, .iters = if (n < 2) 2 else 4, .rounds = 1 },
     };
     const small = size < 1200;
+    const quick: df.Options = .{ .chain = true, .depth = 16, .iters = 1, .rounds = 1, .first = 1 };
     return switch (n) {
         0, 1 => .{
             .strategies = &.{ .none, .up, .sad },
@@ -95,8 +99,9 @@ fn level(n: u8, raw: usize) Level {
         else => .{
             .strategies = all,
             .keep = 5,
+            .race = .{ .n = 2, .trial = quick, .first = .{ .depth = 8, .nice = 258, .ahead = 1 } },
             .rounds = 8,
-            .refine = .{ .depth = 128, .nice = 258, .ahead = 2 },
+            .refine = .{ .depth = 32, .nice = 258, .ahead = 2 },
             .probe = .{ .nice = 128, .depth = 48, .iters = 3, .rounds = 2 },
             .final = .{ .depth = 2000, .iters = 24, .rounds = 6, .slots = true, .short = 48 },
         },
@@ -381,45 +386,58 @@ const Climb = struct {
     f: *Filtered,
     regions: []df.Region = &.{},
     bits: f64 = std.math.inf(f64),
+    gaps: []f32 = &.{},
+    known: [5]?[]const f32 = @splat(null),
+    /// Further rounds would not help.
+    done: bool = false,
 
-    fn run(c: *Climb, gpa: Allocator, lv: *const Level, all: []const Try, debug: bool) !void {
+    /// One trial compression supplies prices, and a size to compare attempts by; after that every round
+    /// measures its own result.
+    fn start(c: *Climb, gpa: Allocator, probe: df.Options, all: []const Try, debug: bool) !void {
         const arena = c.arena.allocator();
         const im = c.f.im;
-        var known: [5]?[]const f32 = @splat(null);
         for (all) |*q| if (q.how == .pure and q.f.im == im and @backingInt(q.how.pure) < 5) {
-            known[@backingInt(q.how.pure)] = q.costs;
+            c.known[@backingInt(q.how.pure)] = q.costs;
         };
-        {
-            // One trial compression supplies prices; after that every round measures its own result.
-            var blocks = try df.optimize(gpa, c.f.buf, lv.probe, &.{});
-            defer blocks.deinit(gpa);
-            if (debug) std.debug.print("  start {t}{d}: est {d:.0} real {d:.0}\n", .{ im.fmt.color, im.fmt.depth, c.f.bits / 8, exactBits(im, &blocks) / 8 });
-            c.regions = try blockRegions(arena, blocks.items);
-        }
-        const gaps = try arena.alloc(f32, c.f.filters.len);
-        @memset(gaps, 0);
-        for (0..lv.rounds) |r| {
-            const next = try arena.create(Filtered);
-            next.* = try .init(arena, im);
-            next.copyFrom(c.f);
-            const got = try search.refineFilters(gpa, next, c.regions, gaps, known, lv.refine);
-            defer gpa.free(got.regions);
-            const now = @as(f64, @floatFromInt(got.bits)) + search.overhead(im);
-            if (debug) std.debug.print("    round {d}: {d} rows changed, {d:.0}\n", .{ r, got.changed, now / 8 });
-            if (now >= c.bits) break;
-            const gain = 1 - now / c.bits;
-            c.bits = now;
-            c.f = next;
-            c.regions = try arena.dupe(df.Region, got.regions);
-            if (gain < 0.0001 or got.changed * 64 < c.f.filters.len) break;
-        }
+        var blocks = try df.optimize(gpa, c.f.buf, probe, &.{});
+        defer blocks.deinit(gpa);
+        c.bits = exactBits(im, &blocks);
+        if (debug) std.debug.print("  start {t}{d}: est {d:.0} real {d:.0}\n", .{ im.fmt.color, im.fmt.depth, c.f.bits / 8, c.bits / 8 });
+        c.regions = try blockRegions(arena, blocks.items);
+        c.gaps = try arena.alloc(f32, c.f.filters.len);
+        @memset(c.gaps, 0);
+    }
+
+    fn round(c: *Climb, gpa: Allocator, o: search.Refine, debug: bool) !void {
+        const arena = c.arena.allocator();
+        const im = c.f.im;
+        const next = try arena.create(Filtered);
+        next.* = try .init(arena, im);
+        next.copyFrom(c.f);
+        const got = try search.refineFilters(gpa, next, c.regions, c.gaps, c.known, o);
+        defer gpa.free(got.regions);
+        const now = @as(f64, @floatFromInt(got.bits)) + search.overhead(im);
+        if (debug) std.debug.print("    round: {d} rows changed, {d:.0}\n", .{ got.changed, now / 8 });
+        c.done = true;
+        if (now >= c.bits) return;
+        const gain = 1 - now / c.bits;
+        c.bits = now;
+        c.f = next;
+        c.regions = try arena.dupe(df.Region, got.regions);
+        c.done = gain < 0.0001 or got.changed * 64 < c.f.filters.len;
+    }
+
+    fn smaller(_: void, x: Climb, y: Climb) bool {
+        return x.bits < y.bits;
     }
 };
 
 /// Compress the best of several equivalent images. The result's zlib stream is owned by `gpa`.
 /// `early` is the finished ranking of a single image, if there is one.
 fn solve(gpa: Allocator, ims: []const Image, o: Options, early: ?*Ranking) !Solution {
-    const lv = level(o.level, ims[0].data.len);
+    var lv = level(o.level, ims[0].data.len);
+    // An image in few colours has a third of the bytes, and filters do little for it.
+    if (o.colors != null and o.level == 2) lv.final = .{ .depth = 100, .iters = 4, .rounds = 1 };
     var lap: Lap = .{ .on = o.debug };
     lap.mark("");
     // Attempts: every image with every strategy, then the source's own filters, then mixtures.
@@ -511,14 +529,47 @@ fn solve(gpa: Allocator, ims: []const Image, o: Options, early: ?*Ranking) !Solu
     const climbs = try arena.alloc(Climb, if (lv.rounds > 0) @min(lv.keep, distinct) else 0);
     for (climbs, all[0..climbs.len]) |*c, *t| c.* = .{ .arena = .init(gpa), .f = &t.f };
     defer for (climbs) |*c| c.arena.deinit();
-    const Climbing = struct { gpa: Allocator, lv: *const Level, all: []const Try, climbs: []Climb, debug: bool };
-    try par.each(climbs.len, Climbing{ .gpa = gpa, .lv = &lv, .all = all, .climbs = climbs, .debug = o.debug }, struct {
-        fn f(c: Climbing, i: usize) anyerror!void {
-            try c.climbs[i].run(c.gpa, c.lv, c.all, c.debug);
+    const Climbing = struct {
+        gpa: Allocator,
+        lv: *const Level,
+        all: []const Try,
+        climbs: []Climb,
+        debug: bool,
+        fn trial(c: @This(), i: usize) anyerror!void {
+            try c.climbs[i].start(c.gpa, c.lv.race.?.trial, c.all, c.debug);
         }
-    }.f);
+        fn start(c: @This(), i: usize) anyerror!void {
+            try c.climbs[i].start(c.gpa, c.lv.probe, c.all, c.debug);
+        }
+        fn first(c: @This(), i: usize) anyerror!void {
+            // Sizes from here on are measured in bands, and not to be compared with the trial's.
+            c.climbs[i].bits = std.math.inf(f64);
+            try c.climbs[i].round(c.gpa, if (c.lv.race) |r| r.first else c.lv.refine, c.debug);
+        }
+        fn rest(c: @This(), i: usize) anyerror!void {
+            const x = &c.climbs[i];
+            if (c.lv.race != null) x.done = false;
+            for (1..c.lv.rounds) |_| {
+                if (x.done) break;
+                try x.round(c.gpa, c.lv.refine, c.debug);
+            }
+        }
+    };
+    var run: Climbing = .{ .gpa = gpa, .lv = &lv, .all = all, .climbs = climbs, .debug = o.debug };
+    if (lv.race) |x| if (climbs.len > x.n) {
+        try par.each(climbs.len, run, Climbing.trial);
+        std.sort.block(Climb, climbs, {}, Climb.smaller);
+        run.climbs = climbs[0..x.n];
+    };
+    try par.each(run.climbs.len, run, Climbing.start);
+    try par.each(run.climbs.len, run, Climbing.first);
+    if (lv.race != null) {
+        std.sort.block(Climb, run.climbs, {}, Climb.smaller);
+        run.climbs = run.climbs[0..1];
+    }
+    try par.each(run.climbs.len, run, Climbing.rest);
     var low = std.math.inf(f64);
-    for (climbs) |*c| if (c.bits < low) {
+    for (run.climbs) |*c| if (c.bits < low) {
         low = c.bits;
         best = c.f;
         hint = c.regions;
@@ -532,6 +583,24 @@ fn solve(gpa: Allocator, ims: []const Image, o: Options, early: ?*Ranking) !Solu
     errdefer r.marks.deinit(gpa);
     r.zlib = try df.emitMarked(gpa, best.buf, fin.items, &r.marks);
     return r;
+}
+
+/// Without the representations that a quick look shows to be far behind.
+fn hopeful(gpa: Allocator, arena: Allocator, ims: []Image) ![]Image {
+    const bits = try arena.alloc(f64, ims.len);
+    const Ctx = struct { gpa: Allocator, ims: []const Image, bits: []f64 };
+    try par.each(ims.len, Ctx{ .gpa = gpa, .ims = ims, .bits = bits }, struct {
+        fn f(c: Ctx, i: usize) anyerror!void {
+            c.bits[i] = try apng.quickSize(c.gpa, &c.ims[i], false) + search.overhead(&c.ims[i]);
+        }
+    }.f);
+    const low = std.mem.min(f64, bits);
+    var n: usize = 0;
+    for (ims, bits) |im, b| if (b < 1.25 * low + 4096) {
+        ims[n] = im;
+        n += 1;
+    };
+    return ims[0..n];
 }
 
 pub const Error = png.Error || error{VerifyFailed} || anyerror;
@@ -583,12 +652,13 @@ pub fn optimize(gpa: Allocator, input: []const u8, o: Options) ![]u8 {
         const settled = near.filters != null and (near.fmt.color != .indexed or near.palette.len > 16);
         const ims = if (settled) try arena.dupe(Image, &.{near}) else try reduce.candidates(arena, near, .{ .thorough = o.level >= 3 });
         var p = o;
-        // Next to the search for the colours, a thorough finish costs little.
-        if (o.level < 3) p.level = @max(o.level + 1, 2);
+        // Next to the search for a score, a thorough finish costs little.
+        if (o.level < 3) p.level = @max(o.level + @intFromBool(o.colors == null), 2);
         sol = try solve(gpa, ims, p, null);
         shown = near;
     }
-    const ims = if (early.valid()) @as(*[1]Image, &early.im) else try reduce.candidates(arena, im, .{ .alpha = o.alpha, .thorough = o.level >= 3, .first = o.level == 0 });
+    var ims: []Image = if (early.valid()) @as(*[1]Image, &early.im) else try reduce.candidates(arena, im, .{ .alpha = o.alpha, .thorough = o.level >= 3, .first = o.level == 0 });
+    if (ims.len > 1 and (o.level > 1 or o.lossy != null)) ims = try hopeful(gpa, arena, ims);
     lap.mark("reduce");
     // Some images are smallest unchanged.
     const wanted = if (sol != null and o.colors != null) false else if (sol) |r| for (ims) |*c| {
@@ -598,7 +668,12 @@ pub fn optimize(gpa: Allocator, input: []const u8, o: Options) ![]u8 {
         var exact: Solution = if (early.valid() and early.work == .rank) blk: {
             early.work.rank.finish();
             break :blk try solve(gpa, ims, o, &early.work.rank);
-        } else if (o.level > 0) try solve(gpa, ims, o, null) else blk: {
+        } else if (o.level > 0 or o.lossy != null) exact: {
+            var p = o;
+            // As thorough as the finish of a lossy result.
+            if (o.lossy != null and altered == null and o.level < 3) p.level = @max(o.level + 1, 2);
+            break :exact try solve(gpa, ims, p, null);
+        } else blk: {
             var r: Solution = .{ .im = &ims[0], .zlib = undefined };
             errdefer r.marks.deinit(gpa);
             if (early.valid()) {

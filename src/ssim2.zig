@@ -9,6 +9,7 @@
 const std = @import("std");
 const Allocator = std.mem.Allocator;
 const par = @import("par.zig");
+const fl = @import("fl.zig");
 
 pub const Rgba = [4]u8;
 
@@ -227,7 +228,7 @@ fn compare(gpa: Allocator, a: *const Scale, b: *const Scale, c: usize) ![6]f64 {
             const den = (s11 - m1 * m1) + (s22 - m2 * m2) + splat(0.0009);
             const e = (splat(1) + @abs(x2 - m2)) / (splat(1) + @abs(x1 - m1)) - splat(1);
             const live = @as(@Vector(N, u32), std.simd.iota(u32, N)) < @as(@Vector(N, u32), @splat(@intCast(@min(w - i, N))));
-            const d = [3]V{ @max(splat(1) - num / den, splat(0)), @max(e, splat(0)), @max(-e, splat(0)) };
+            const d = [3]V{ fl.max(splat(1) - num / den, splat(0)), fl.max(e, splat(0)), fl.max(-e, splat(0)) };
             inline for (0..3) |j| {
                 const v = @select(f32, live, d[j], splat(0));
                 acc[2 * j] += v;

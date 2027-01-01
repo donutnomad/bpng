@@ -192,6 +192,17 @@ pub fn sad(r: []const u8) u64 {
 
 /// Order-0 entropy of a filtered row, in bits.
 pub fn entropy(r: []const u8) f32 {
+    if (r.len > 0 and r.len <= 32) {
+        // Clearing and reading 256 counters would take longer than comparing every pair.
+        var sum: f32 = 0;
+        for (r) |x| {
+            var c: u32 = 0;
+            for (r) |y| c += @intFromBool(x == y);
+            sum += @log2(@as(f32, @floatFromInt(c)));
+        }
+        const len: f32 = @floatFromInt(r.len);
+        return len * @log2(len) - sum;
+    }
     var h: [256]u32 = @splat(0);
     for (r) |b| h[b] += 1;
     var s: f32 = 0;
